@@ -49,3 +49,30 @@ Plus typecheck, lint, Vitest, Playwright + axe, `audit --prod`, perf-budget (sha
 
 ## Demo accounts (planned)
 `admin@citraland.test` · `agent@citraland.test` · `buyer@citraland.test` — password `Password123!`
+
+---
+
+## Status — M0 (Fondasi) ✅ complete & verified
+Next.js **16.4.6** (Turbopack) · React 19 · Tailwind v4 · Drizzle · 18-table schema with booking
+integrity. See `docs/10-m0-completion-report.md` for the factual completion report.
+
+### Local quickstart
+```bash
+pnpm install
+cp .env.example .env          # set DATABASE_URL (docker: localhost:5433/citraland), AUTH_SECRET
+pnpm db:migrate               # apply schema (18 tables)
+pnpm db:seed                  # synthetic demo data (password: Password123!)
+pnpm dev                      # http://localhost:3000
+```
+
+### Quality gates
+```bash
+pnpm typecheck && pnpm lint && pnpm test   # unit/integration
+pnpm gates                                 # contrast (light+dark, AA) + parity report
+pnpm test:e2e                              # Playwright + axe (needs a built app)
+pnpm audit:prod                            # production dependency audit
+```
+
+> **Disclaimer (shown on the site):** Independent Concept Redesign — An unofficial portfolio
+> project. Not commissioned by, affiliated with, or endorsed by CitraLand or Ciputra Group. All
+> figures are illustrative/demo.
