@@ -21,14 +21,14 @@ Lead form creating prospect with status new,lead,must,yes,no,FR-12
 Book a site visit with capacity-limited slots,booking,must,yes,no,FR-13
 Booking confirmation page with reference code,booking,must,yes,no,FR-14
 Download brochure captures lead,lead,must,yes,no,FR-15
-Auth Argon2id with customer/agent/admin roles,auth,must,yes,no,FR-16
+Auth Argon2id with customer/agent/admin roles,auth,must,yes,yes,M1 (Auth.js v5 + Argon2id; RBAC; routes/middleware)
 Customer my visits reschedule and cancel,account,must,yes,no,FR-17
 Favorites and comparison list,favorites,must,yes,no,FR-18
 Agent dashboard lead pipeline with status updates,agent,must,yes,no,FR-19
 Agent visit schedule calendar,agent,must,yes,no,FR-20
 Admin CRUD clusters/types/facilities/articles/agents,admin,must,yes,no,FR-21
 Admin funnel analytics dashboard,admin,must,yes,no,FR-21
-RBAC and audit log on sensitive actions,security,must,yes,no,FR-22
+RBAC and audit log on sensitive actions,security,must,yes,partial,M1: RBAC+session guards done; audit logging wired (register); more actions in M4/M5
 Bilingual ID/EN,i18n,must,yes,no,FR-23
 Dark/light theme default light,i18n,must,yes,no,FR-23
 Responsive and reduced-motion and WCAG AA,a11y,must,yes,no,FR-24
