@@ -24,8 +24,14 @@ export async function SiteHeader() {
           <Link href="/clusters" className="rounded-full px-3 py-1.5 text-sm text-muted hover:text-fg">
             Cluster
           </Link>
-          <Link href="/compare" className="rounded-full px-3 py-1.5 text-sm text-muted hover:text-fg">
-            Bandingkan
+          <Link href="/facilities" className="rounded-full px-3 py-1.5 text-sm text-muted hover:text-fg">
+            Fasilitas
+          </Link>
+          <Link href="/location" className="rounded-full px-3 py-1.5 text-sm text-muted hover:text-fg">
+            Lokasi
+          </Link>
+          <Link href="/insights" className="rounded-full px-3 py-1.5 text-sm text-muted hover:text-fg">
+            Insights
           </Link>
         </nav>
 
@@ -55,7 +61,11 @@ export function SiteFooter() {
           </div>
           <nav className="flex flex-wrap gap-4 text-sm text-muted">
             <Link href="/clusters" className="hover:text-fg">Cluster</Link>
-            <Link href="/master-plan" className="hover:text-fg">Master Plan</Link>
+            <Link href="/facilities" className="hover:text-fg">Fasilitas</Link>
+            <Link href="/location" className="hover:text-fg">Lokasi</Link>
+            <Link href="/insights" className="hover:text-fg">Insights</Link>
+            <Link href="/faq" className="hover:text-fg">FAQ</Link>
+            <Link href="/compare" className="hover:text-fg">Bandingkan</Link>
             <Link href="/login" className="hover:text-fg">Masuk</Link>
           </nav>
         </div>

@@ -11,11 +11,11 @@ Cluster detail page (units/facilities/location/gallery/CTA),catalogue,must,yes,y
 House types catalogue,house-types,must,yes,yes,M2 (within cluster)
 House type detail (beds/baths/land/build/floor plan),house-types,must,yes,yes,M2
 Compare up to 3 house types,house-types,should,yes,yes,M2
-Facilities directory with categories,facilities,must,yes,no,FR-06
-Location and connectivity with map + travel times,location,must,yes,no,FR-07
-News and promo articles list and detail,editorial,must,yes,no,FR-08
-Testimonials carousel,editorial,should,yes,no,FR-09
-FAQ accordion,editorial,should,yes,no,FR-10
+Facilities directory with categories,facilities,must,yes,yes,"M3 (16 kategori, grouped + detail)"
+Location and connectivity with map + travel times,location,must,yes,yes,M3 (peta skematik + waktu tempuh ilustrasi)
+News and promo articles list and detail,editorial,must,yes,yes,M3
+Testimonials carousel,editorial,should,yes,partial,M3: testimonials grid on home + section (carousel optional)
+FAQ accordion,editorial,should,yes,yes,M3
 Virtual tour (optional),editorial,could,yes,skip,FR-11
 Lead form creating prospect with status new,lead,must,yes,no,FR-12
 Book a site visit with capacity-limited slots,booking,must,yes,no,FR-13

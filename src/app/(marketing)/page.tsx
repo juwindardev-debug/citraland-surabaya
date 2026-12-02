@@ -1,18 +1,16 @@
 import Link from "next/link";
 import { SiteHeader, SiteFooter } from "@/components/site/site-header";
 import { listClusters } from "@/lib/services/catalog";
+import { listTestimonials, listFaqs } from "@/lib/services/content";
 import { formatIDR } from "@/lib/domain/money";
+import { TestimonialCard } from "@/components/site/testimonial-card";
 
 export default async function HomePage() {
-  const featured = await listClusters({
-    q: "",
-    status: null,
-    minPriceIdr: null,
-    maxPriceIdr: null,
-    sort: "name",
-    page: 1,
-    pageSize: 3,
-  });
+  const [featured, testimonials, faqs] = await Promise.all([
+    listClusters({ q: "", status: null, minPriceIdr: null, maxPriceIdr: null, sort: "name", page: 1, pageSize: 3 }),
+    listTestimonials(),
+    listFaqs(),
+  ]);
 
   return (
     <>
@@ -80,6 +78,34 @@ export default async function HomePage() {
             ))}
           </div>
         </section>
+
+        {testimonials.length > 0 ? (
+          <section className="mx-auto max-w-[1200px] px-4 py-12 md:px-6">
+            <h2 className="mb-6 font-display text-2xl font-semibold tracking-tight text-fg">Kata Penghuni (demo)</h2>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {testimonials.slice(0, 3).map((t) => (
+                <TestimonialCard key={t.id} quote={t.quote} author={t.author} role={t.role} rating={t.rating} />
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        {faqs.length > 0 ? (
+          <section className="mx-auto max-w-[1200px] px-4 py-12 md:px-6">
+            <div className="flex items-end justify-between">
+              <h2 className="font-display text-2xl font-semibold tracking-tight text-fg">Pertanyaan Umum</h2>
+              <Link href="/faq" className="text-sm text-accent-text hover:underline">Lihat semua</Link>
+            </div>
+            <div className="mt-4 max-w-2xl space-y-2">
+              {faqs.slice(0, 3).map((f) => (
+                <div key={f.id} className="rounded-[var(--radius-md)] border border-border bg-surface px-4 py-3">
+                  <p className="text-sm font-medium text-fg">{f.question}</p>
+                  <p className="mt-1 text-sm text-muted">{f.answer}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : null}
       </main>
       <SiteFooter />
     </>
