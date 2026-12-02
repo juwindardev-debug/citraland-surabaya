@@ -1,0 +1,312 @@
+/**
+ * CitraLand Surabaya — synthetic demo seed.
+ *
+ * ALL DATA IS ILLUSTRATIVE/DEMO (synthetic). Cluster names, prices, availability,
+ * testimonials and stats are fabricated for demonstration only and are NOT official.
+ * No real customer PII is used.
+ *
+ * Demo accounts (password: Password123! — demo only, seeded explicitly):
+ *   admin@citraland.test · agent@citraland.test · buyer@citraland.test
+ */
+import "dotenv/config";
+import { sql } from "drizzle-orm";
+import { db, client } from "../src/lib/db";
+import { hashPassword } from "../src/lib/auth/password";
+import {
+  users,
+  agents,
+  clusters,
+  houseTypes,
+  houseTypeImages,
+  facilities,
+  clusterFacilities,
+  visitSlots,
+  leads,
+  leadStatusHistory,
+  visits,
+  favorites,
+  articles,
+  testimonials,
+  faqs,
+  consents,
+  auditLogs,
+} from "../src/lib/db/schema";
+
+const DEMO_PASSWORD = "Password123!";
+
+/** A Date for "N days from now at HH:00 Asia/Jakarta" (UTC+7, no DST). */
+function jakartaSlot(daysFromNow: number, hour: number): Date {
+  const d = new Date();
+  d.setUTCHours(hour - 7, 0, 0, 0);
+  d.setUTCDate(d.getUTCDate() + daysFromNow);
+  return d;
+}
+
+async function main() {
+  console.log("Seeding CitraLand (synthetic demo)…");
+  await db.execute(sql`
+    TRUNCATE TABLE
+      audit_logs, consents, idempotency_keys,
+      visits, visit_slots, lead_status_history, leads,
+      favorites, house_type_images, house_types, cluster_facilities, facilities,
+      clusters, articles, testimonials, faqs,
+      agents, users
+    RESTART IDENTITY CASCADE;
+  `);
+
+  const passwordHash = await hashPassword(DEMO_PASSWORD);
+
+  /* ------------------------------- users -------------------------------- */
+  const [admin, agentUser, agentUser2, buyer] = await db
+    .insert(users)
+    .values([
+      { email: "admin@citraland.test", passwordHash, name: "Admin Demo", role: "admin" },
+      { email: "agent@citraland.test", passwordHash, name: "Rani Agen", role: "agent", phone: "081200000011" },
+      { email: "agent2@citraland.test", passwordHash, name: "Budi Agen", role: "agent", phone: "081200000012" },
+      { email: "buyer@citraland.test", passwordHash, name: "Sinta Pembeli", role: "customer", phone: "081200000001" },
+    ])
+    .returning();
+
+  const [agent1, agent2] = await db
+    .insert(agents)
+    .values([
+      { userId: agentUser.id, title: "Senior Property Advisor", phone: "081200000011", bio: "Melayani kunjungan demo." },
+      { userId: agentUser2.id, title: "Property Advisor", phone: "081200000012", bio: "Melayani kunjungan demo." },
+    ])
+    .returning();
+
+  /* ------------------------------ facilities ---------------------------- */
+  const facilitySeed = [
+    ["Kesehatan", "health"], ["Pendidikan", "education"], ["Kebersihan", "cleanliness"],
+    ["Keamanan", "security"], ["Tempat Ibadah", "worship"], ["Fresh Market", "market"],
+    ["Rekreasi", "recreation"], ["Perbankan", "banking"], ["Komunitas", "community"],
+    ["Retail", "retail"], ["Showroom Mobil", "showroom"], ["Kuliner", "culinary"],
+    ["Sports", "sports"], ["Water Treatment Plant", "water"], ["Club House", "clubhouse"],
+    ["Hiburan", "entertainment"],
+  ] as const;
+  const facilityRows = await db
+    .insert(facilities)
+    .values(
+      facilitySeed.map(([name, slug]) => ({
+        name,
+        slug,
+        category: name,
+        description: `Fasilitas ${name} (data ilustrasi/demo).`,
+        icon: slug,
+      })),
+    )
+    .returning();
+
+  /* ------------------------------- clusters ----------------------------- */
+  // Synthetic demo clusters — NOT official names/prices/availability.
+  const clusterSeed = [
+    { slug: "aria-residence", name: "Aria Residence", tagline: "Hunian taman yang tenang", status: "available" as const, price: 1_250_000_000, x: 28, y: 34, img: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1200&q=70" },
+    { slug: "banyu-park", name: "Banyu Park", tagline: "Dekat air, hijau, modern", status: "available" as const, price: 1_480_000_000, x: 46, y: 52, img: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=1200&q=70" },
+    { slug: "cendana-grove", name: "Cendana Grove", tagline: "Ketenangan di tengah kota", status: "coming_soon" as const, price: 1_100_000_000, x: 62, y: 30, img: "https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=1200&q=70" },
+    { slug: "damai-terrace", name: "Damai Terrace", tagline: "Terasa lapang, tetap hangat", status: "available" as const, price: 1_650_000_000, x: 38, y: 68, img: "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=1200&q=70" },
+    { slug: "elora-heights", name: "Elora Heights", tagline: "Panorama & privasi", status: "available" as const, price: 2_100_000_000, x: 72, y: 58, img: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1200&q=70" },
+    { slug: "fortuna-green", name: "Fortuna Green", tagline: "Investasi hijau keluarga", status: "sold_out" as const, price: 980_000_000, x: 20, y: 56, img: "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=1200&q=70" },
+  ];
+  const clusterRows = await db
+    .insert(clusters)
+    .values(
+      clusterSeed.map((c, i) => ({
+        slug: c.slug,
+        name: c.name,
+        tagline: c.tagline,
+        description: `${c.name} — cluster demo. Semua harga & ketersediaan bersifat ilustrasi/demo.`,
+        status: c.status,
+        locationNote: "Surabaya Barat (lokasi ilustrasi)",
+        heroImageUrl: c.img,
+        mapX: String(c.x),
+        mapY: String(c.y),
+        priceFromIdr: c.price,
+        sortOrder: i,
+      })),
+    )
+    .returning();
+  const clusterBySlug = new Map(clusterRows.map((c) => [c.slug, c]));
+
+  /* ------------------------------ house types --------------------------- */
+  const typeDefs: { cluster: string; slug: string; name: string; bd: number; ba: number; land: number; build: number; floors: number; price: number; img: string }[] = [
+    { cluster: "aria-residence", slug: "taman-36", name: "Taman 36", bd: 2, ba: 1, land: 72, build: 36, floors: 1, price: 1_250_000_000, img: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1000&q=70" },
+    { cluster: "aria-residence", slug: "taman-45", name: "Taman 45", bd: 3, ba: 2, land: 90, build: 45, floors: 2, price: 1_450_000_000, img: "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=1000&q=70" },
+    { cluster: "banyu-park", slug: "banyu-54", name: "Banyu 54", bd: 3, ba: 2, land: 105, build: 54, floors: 2, price: 1_480_000_000, img: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=1000&q=70" },
+    { cluster: "banyu-park", slug: "banyu-70", name: "Banyu 70", bd: 4, ba: 3, land: 126, build: 70, floors: 2, price: 1_890_000_000, img: "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=1000&q=70" },
+    { cluster: "cendana-grove", slug: "cendana-40", name: "Cendana 40", bd: 3, ba: 2, land: 84, build: 40, floors: 1, price: 1_100_000_000, img: "https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=1000&q=70" },
+    { cluster: "damai-terrace", slug: "damai-60", name: "Damai 60", bd: 3, ba: 2, land: 120, build: 60, floors: 2, price: 1_650_000_000, img: "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=1000&q=70" },
+    { cluster: "damai-terrace", slug: "damai-80", name: "Damai 80", bd: 4, ba: 3, land: 144, build: 80, floors: 2, price: 2_050_000_000, img: "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=1000&q=70" },
+    { cluster: "elora-heights", slug: "elora-90", name: "Elora 90", bd: 4, ba: 4, land: 160, build: 90, floors: 2, price: 2_100_000_000, img: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1000&q=70" },
+    { cluster: "elora-heights", slug: "elora-110", name: "Elora 110", bd: 5, ba: 4, land: 180, build: 110, floors: 3, price: 2_650_000_000, img: "https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=1000&q=70" },
+    { cluster: "fortuna-green", slug: "fortuna-38", name: "Fortuna 38", bd: 2, ba: 2, land: 76, build: 38, floors: 1, price: 980_000_000, img: "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=1000&q=70" },
+  ];
+  const typeRows = await db
+    .insert(houseTypes)
+    .values(
+      typeDefs.map((t) => ({
+        clusterId: clusterBySlug.get(t.cluster)!.id,
+        slug: t.slug,
+        name: t.name,
+        bedrooms: t.bd,
+        bathrooms: t.ba,
+        landAreaM2: t.land,
+        buildAreaM2: t.build,
+        floors: t.floors,
+        priceFromIdr: t.price,
+        description: `Tipe ${t.name} — data ilustrasi/demo.`,
+        floorPlanUrl: t.img,
+      })),
+    )
+    .returning();
+
+  // a couple of gallery images per type (subset)
+  await db.insert(houseTypeImages).values(
+    typeRows.slice(0, 6).flatMap((t, i) => [
+      { houseTypeId: t.id, url: typeDefs[i].img, alt: t.name, position: 0 },
+      { houseTypeId: t.id, url: "https://images.unsplash.com/photo-1600607688969-a5bfcd646154?w=1000&q=70", alt: `${t.name} interior`, position: 1 },
+    ]),
+  );
+
+  // link some facilities to clusters
+  const cfPairs = [
+    ["aria-residence", "security"], ["aria-residence", "education"], ["aria-residence", "recreation"],
+    ["banyu-park", "recreation"], ["banyu-park", "culinary"], ["damai-terrace", "clubhouse"],
+    ["elora-heights", "sports"], ["elora-heights", "banking"],
+  ] as const;
+  await db.insert(clusterFacilities).values(
+    cfPairs.map(([cSlug, fSlug]) => ({
+      clusterId: clusterBySlug.get(cSlug)!.id,
+      facilityId: facilityRows.find((f) => f.slug === fSlug)!.id,
+      distanceNote: "±5 menit (ilustrasi)",
+    })),
+  );
+
+  /* ------------------------------ visit slots --------------------------- */
+  const slotValues: { startsAt: Date; endsAt: Date; capacity: number; locationNote: string }[] = [];
+  for (const day of [1, 2, 3, 4, 5]) {
+    for (const hour of [10, 14]) {
+      const startsAt = jakartaSlot(day, hour);
+      const endsAt = new Date(startsAt.getTime() + 60 * 60 * 1000);
+      slotValues.push({ startsAt, endsAt, capacity: 1, locationNote: "Marketing Gallery (demo)" });
+    }
+  }
+  const slotRows = await db.insert(visitSlots).values(slotValues).returning();
+
+  /* -------------------------------- leads ------------------------------- */
+  const leadSeed = [
+    { name: "Dewi Demo", phone: "081300000001", email: "dewi.demo@example.test", status: "new" as const, source: "website" as const, agent: agent1.id, cluster: "aria-residence" },
+    { name: "Fajar Demo", phone: "081300000002", email: "fajar.demo@example.test", status: "contacted" as const, source: "ads" as const, agent: agent1.id, cluster: "banyu-park" },
+    { name: "Gita Demo", phone: "081300000003", email: "gita.demo@example.test", status: "visit_scheduled" as const, source: "brochure" as const, agent: agent2.id, cluster: "damai-terrace" },
+    { name: "Hadi Demo", phone: "081300000004", email: "hadi.demo@example.test", status: "negotiating" as const, source: "referral" as const, agent: agent2.id, cluster: "elora-heights" },
+    { name: "Indah Demo", phone: "081300000005", email: "indah.demo@example.test", status: "won" as const, source: "whatsapp" as const, agent: agent1.id, cluster: "aria-residence" },
+  ];
+  const leadRows = await db
+    .insert(leads)
+    .values(
+      leadSeed.map((l, i) => ({
+        code: `LD-2026-${String(1001 + i)}`,
+        name: l.name,
+        phone: l.phone,
+        email: l.email,
+        city: "Surabaya",
+        clusterId: clusterBySlug.get(l.cluster)!.id,
+        message: "Tertarik menjadwalkan kunjungan (demo).",
+        source: l.source,
+        status: l.status,
+        assignedAgentId: l.agent,
+        utmSource: l.source === "ads" ? "google" : "organic",
+        utmMedium: l.source === "ads" ? "cpc" : "social",
+        utmCampaign: "demo-campaign",
+        landingPage: "/clusters",
+        ...(l.status === "won" ? { wonAt: new Date() } : {}),
+        ...(l.status === "contacted" || l.status === "visit_scheduled" || l.status === "negotiating" || l.status === "won"
+          ? { firstContactedAt: new Date() }
+          : {}),
+      })),
+    )
+    .returning();
+
+  // status history (best-effort, illustrative)
+  await db.insert(leadStatusHistory).values(
+    leadRows.flatMap((l) => {
+      const rows = [{ leadId: l.id, oldStatus: null, newStatus: "new" as const, changedBy: admin.id, note: "Lead dibuat (demo)." }];
+      if (l.status !== "new") {
+        rows.push({ leadId: l.id, oldStatus: "new" as const, newStatus: l.status, changedBy: agentUser.id, note: "Update status (demo)." } as never);
+      }
+      return rows;
+    }),
+  );
+
+  // one visit for the "visit_scheduled" lead, on an available slot
+  const scheduledLead = leadRows.find((l) => l.status === "visit_scheduled")!;
+  const slotForVisit = slotRows[0];
+  await db.transaction(async (tx) => {
+    await tx
+      .update(visitSlots)
+      .set({ bookedCount: sql`${visitSlots.bookedCount} + 1` })
+      .where(sql`${visitSlots.id} = ${slotForVisit.id}`);
+    await tx.insert(visits).values({
+      leadId: scheduledLead.id,
+      slotId: slotForVisit.id,
+      status: "scheduled",
+      notes: "Kunjungan demo.",
+      createdBy: agentUser.id,
+    });
+  });
+
+  /* ------------------------------ favorites ----------------------------- */
+  await db.insert(favorites).values([
+    { userId: buyer.id, clusterId: clusterBySlug.get("aria-residence")!.id },
+    { userId: buyer.id, houseTypeId: typeRows[0].id },
+  ]);
+
+  /* ------------------------------ content ------------------------------- */
+  await db.insert(articles).values([
+    { slug: "open-house-demo", title: "Open House (Demo)", excerpt: "Contoh promo ilustrasi.", body: "Konten demo — bukan promo resmi.", category: "promo", coverUrl: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=1200&q=70", publishedAt: new Date() },
+    { slug: "progress-pembangunan-demo", title: "Progress Pembangunan (Demo)", excerpt: "Contoh berita ilustrasi.", body: "Konten demo — bukan berita resmi.", category: "news", coverUrl: "https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=1200&q=70", publishedAt: new Date() },
+    { slug: "tips-memilih-hunian", title: "Tips Memilih Hunian Keluarga", excerpt: "Panduan umum (demo).", body: "Konten edukasi umum, ilustrasi.", category: "news", coverUrl: "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=1200&q=70", publishedAt: new Date() },
+    { slug: "promo-brosur-demo", title: "Unduh Brosur (Demo)", excerpt: "Contoh penawaran ilustrasi.", body: "Konten demo — bukan penawaran resmi.", category: "promo", coverUrl: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=1200&q=70", publishedAt: new Date() },
+  ]);
+
+  await db.insert(testimonials).values([
+    { author: "Penghuni Demo A", role: "Keluarga muda", quote: "Suasana hijau dan tenang — data ilustrasi/demo.", rating: 5, sortOrder: 0 },
+    { author: "Penghuni Demo B", role: "Investor", quote: "Lokasi strategis dan tertata — data ilustrasi/demo.", rating: 5, sortOrder: 1 },
+    { author: "Pengunjung Demo C", role: "Calon pembeli", quote: "Tim marketing ramah — data ilustrasi/demo.", rating: 4, sortOrder: 2 },
+  ]);
+
+  await db.insert(faqs).values([
+    { question: "Apakah data di situs ini resmi?", answer: "Tidak. Ini proyek portofolio konsep independen; semua data ilustrasi/demo.", position: 0 },
+    { question: "Bagaimana cara menjadwalkan kunjungan?", answer: "Gunakan tombol Book a Visit (fitur dibangun pada milestone berikutnya).", position: 1 },
+    { question: "Apakah harga yang tampil final?", answer: "Bukan. Harga bersifat ilustrasi/demo, bukan penawaran resmi.", position: 2 },
+  ]);
+
+  await db.insert(consents).values([
+    { leadId: leadRows[0].id, type: "marketing", granted: true, policyVersion: "v1" },
+  ]);
+
+  await db.insert(auditLogs).values([
+    { actorId: admin.id, action: "seed.run", entityType: "system", metadata: { note: "synthetic demo seed" } },
+  ]);
+
+  const counts = await db.execute(sql`
+    select
+      (select count(*) from users)::int users,
+      (select count(*) from clusters)::int clusters,
+      (select count(*) from house_types)::int house_types,
+      (select count(*) from facilities)::int facilities,
+      (select count(*) from visit_slots)::int slots,
+      (select count(*) from leads)::int leads,
+      (select count(*) from visits)::int visits
+  `);
+  console.log("Seeded (demo):", JSON.stringify((counts as unknown as { 0?: unknown })[0] ?? counts));
+  console.log(`Demo accounts (password "${DEMO_PASSWORD}"): admin@citraland.test · agent@citraland.test · buyer@citraland.test`);
+}
+
+main()
+  .catch((err) => {
+    console.error(err);
+    process.exitCode = 1;
+  })
+  .finally(async () => {
+    await client.end();
+  });

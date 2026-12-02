@@ -1,0 +1,17 @@
+# Netlify deployment configuration — CitraLand Surabaya (Next.js 16 / OpenNext adapter).
+# Independent concept redesign (unofficial portfolio project).
+
+[build]
+  command = "pnpm build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  PNPM_VERSION = "9"
+  # AUTH_URL is the public site URL (not a secret). Skip it in the secrets scan so
+  # docs/README mentioning it don't fail the build. Only DATABASE_URL and AUTH_SECRET
+  # are real secrets.
+  SECRETS_SCAN_OMIT_KEYS = "AUTH_URL"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

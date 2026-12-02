@@ -1,0 +1,46 @@
+feature,area,priority,original,clone,notes
+Cinematic landing hero with editorial headline and CTA,landing,must,yes,no,FR-01
+Landing trust stats (hectares/families/clusters/years),landing,must,yes,no,FR-01
+Landing value pillars Green/Clean/Modern/Connected,landing,must,yes,no,FR-01
+Interactive master plan with clickable cluster pins,master-plan,must,yes,no,FR-02
+Clusters catalogue grid,catalogue,must,yes,no,FR-03
+Clusters filter by status/price/type,catalogue,must,yes,no,FR-03
+Clusters search,catalogue,must,yes,no,FR-03
+Clusters sort,catalogue,must,yes,no,FR-03
+Cluster detail page (units/facilities/location/gallery/CTA),catalogue,must,yes,no,FR-04
+House types catalogue,house-types,must,yes,no,FR-05
+House type detail (beds/baths/land/build/floor plan),house-types,must,yes,no,FR-05
+Compare up to 3 house types,house-types,should,yes,no,FR-05
+Facilities directory with categories,facilities,must,yes,no,FR-06
+Location and connectivity with map + travel times,location,must,yes,no,FR-07
+News and promo articles list and detail,editorial,must,yes,no,FR-08
+Testimonials carousel,editorial,should,yes,no,FR-09
+FAQ accordion,editorial,should,yes,no,FR-10
+Virtual tour (optional),editorial,could,yes,skip,FR-11
+Lead form creating prospect with status new,lead,must,yes,no,FR-12
+Book a site visit with capacity-limited slots,booking,must,yes,no,FR-13
+Booking confirmation page with reference code,booking,must,yes,no,FR-14
+Download brochure captures lead,lead,must,yes,no,FR-15
+Auth Argon2id with customer/agent/admin roles,auth,must,yes,no,FR-16
+Customer my visits reschedule and cancel,account,must,yes,no,FR-17
+Favorites and comparison list,favorites,must,yes,no,FR-18
+Agent dashboard lead pipeline with status updates,agent,must,yes,no,FR-19
+Agent visit schedule calendar,agent,must,yes,no,FR-20
+Admin CRUD clusters/types/facilities/articles/agents,admin,must,yes,no,FR-21
+Admin funnel analytics dashboard,admin,must,yes,no,FR-21
+RBAC and audit log on sensitive actions,security,must,yes,no,FR-22
+Bilingual ID/EN,i18n,must,yes,no,FR-23
+Dark/light theme default light,i18n,must,yes,no,FR-23
+Responsive and reduced-motion and WCAG AA,a11y,must,yes,no,FR-24
+Atomic anti-overbooking via conditional UPDATE,booking,must,yes,no,NFR-04
+One active visit per lead (partial unique index),booking,must,yes,no,ADR-0003
+Idempotent booking requests,booking,must,yes,no,ADR-0003
+Cancel releases capacity exactly once,booking,must,yes,no,ADR-0003
+Reschedule atomic (reserve new + release old),booking,must,yes,no,ADR-0003
+Guest access via hashed token with expiry,account,must,yes,no,AC-12
+Lead status history recorded in transaction,crm,must,yes,no,AC-14
+Marketing attribution captured not overwritten,crm,must,yes,no,AC-15
+Analytics lead by source/status and conversions,analytics,must,yes,no,AC-16
+Money integer Rupiah BIGINT no floats,money,must,yes,no,ADR-0004
+Privacy notice consent and disclaimer,privacy,must,yes,no,AC-17
+Synthetic demo data only,privacy,must,yes,no,AC-18
