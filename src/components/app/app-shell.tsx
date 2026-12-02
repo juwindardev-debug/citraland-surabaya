@@ -29,6 +29,8 @@ const ICONS: Record<string, LucideIcon> = {
   "/app/agent": Users,
   "/app/agent/schedule": CalendarDays,
   "/app/admin": BarChart3,
+  "/app/admin/clusters": Home,
+  "/app/admin/types": LayoutDashboard,
 };
 
 export function AppShell({

@@ -12,7 +12,11 @@ const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { href: "/app/agent", label: "Prospek" },
     { href: "/app/agent/schedule", label: "Jadwal Kunjungan" },
   ],
-  admin: [{ href: "/app/admin", label: "Analitik" }],
+  admin: [
+    { href: "/app/admin", label: "Analitik" },
+    { href: "/app/admin/clusters", label: "Cluster" },
+    { href: "/app/admin/types", label: "Tipe Rumah" },
+  ],
 };
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {

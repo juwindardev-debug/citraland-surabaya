@@ -2,15 +2,15 @@ feature,area,priority,original,clone,notes
 Cinematic landing hero with editorial headline and CTA,landing,must,yes,no,FR-01
 Landing trust stats (hectares/families/clusters/years),landing,must,yes,no,FR-01
 Landing value pillars Green/Clean/Modern/Connected,landing,must,yes,no,FR-01
-Interactive master plan with clickable cluster pins,master-plan,must,yes,no,FR-02
-Clusters catalogue grid,catalogue,must,yes,no,FR-03
-Clusters filter by status/price/type,catalogue,must,yes,no,FR-03
-Clusters search,catalogue,must,yes,no,FR-03
-Clusters sort,catalogue,must,yes,no,FR-03
-Cluster detail page (units/facilities/location/gallery/CTA),catalogue,must,yes,no,FR-04
-House types catalogue,house-types,must,yes,no,FR-05
-House type detail (beds/baths/land/build/floor plan),house-types,must,yes,no,FR-05
-Compare up to 3 house types,house-types,should,yes,no,FR-05
+Interactive master plan with clickable cluster pins,master-plan,must,yes,yes,M2
+Clusters catalogue grid,catalogue,must,yes,yes,M2
+Clusters filter by status/price/type,catalogue,must,yes,yes,M2 (status + price; type via cluster)
+Clusters search,catalogue,must,yes,yes,M2
+Clusters sort,catalogue,must,yes,yes,M2
+Cluster detail page (units/facilities/location/gallery/CTA),catalogue,must,yes,yes,M2
+House types catalogue,house-types,must,yes,yes,M2 (within cluster)
+House type detail (beds/baths/land/build/floor plan),house-types,must,yes,yes,M2
+Compare up to 3 house types,house-types,should,yes,yes,M2
 Facilities directory with categories,facilities,must,yes,no,FR-06
 Location and connectivity with map + travel times,location,must,yes,no,FR-07
 News and promo articles list and detail,editorial,must,yes,no,FR-08
@@ -23,7 +23,7 @@ Booking confirmation page with reference code,booking,must,yes,no,FR-14
 Download brochure captures lead,lead,must,yes,no,FR-15
 Auth Argon2id with customer/agent/admin roles,auth,must,yes,yes,M1 (Auth.js v5 + Argon2id; RBAC; routes/middleware)
 Customer my visits reschedule and cancel,account,must,yes,no,FR-17
-Favorites and comparison list,favorites,must,yes,no,FR-18
+Favorites and comparison list,favorites,must,yes,partial,M2: favorites (cluster/type) + compare; comparison list = /compare
 Agent dashboard lead pipeline with status updates,agent,must,yes,no,FR-19
 Agent visit schedule calendar,agent,must,yes,no,FR-20
 Admin CRUD clusters/types/facilities/articles/agents,admin,must,yes,no,FR-21

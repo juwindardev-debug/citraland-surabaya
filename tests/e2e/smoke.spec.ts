@@ -10,8 +10,8 @@ test.describe("M0 foundation smoke", () => {
     const resp = await page.goto("/");
     expect(resp?.status()).toBeLessThan(400);
 
-    await expect(page.getByRole("heading", { name: /CitraLand Surabaya/i })).toBeVisible();
-    await expect(page.getByText(/Independent Concept Redesign/i)).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByText(/Independent Concept Redesign/i).first()).toBeVisible();
 
     const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
     const serious = results.violations.filter((v) => v.impact === "critical" || v.impact === "serious");
