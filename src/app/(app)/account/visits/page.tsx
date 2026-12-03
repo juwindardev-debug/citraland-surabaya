@@ -30,7 +30,7 @@ export default async function AccountVisitsPage() {
       />
       {visits.length === 0 ? (
         <Card>
-          <p className="text-sm text-muted">{t("empty")} <Link href="/book" className="text-accent-text hover:underline">{t("book")}</Link>.</p>
+          <p className="text-sm text-muted">{t("empty")} <Link href="/book" className="text-accent-text underline hover:no-underline">{t("book")}</Link>.</p>
         </Card>
       ) : (
         <div className="space-y-3">

@@ -20,7 +20,7 @@ export default async function AccountFavoritesPage() {
         <Card>
           <p className="text-sm text-muted">
             Belum ada favorit.{" "}
-            <Link href="/clusters" className="text-accent-text hover:underline">Jelajahi cluster</Link>.
+            <Link href="/clusters" className="text-accent-text underline hover:no-underline">Jelajahi cluster</Link>.
           </p>
         </Card>
       ) : (

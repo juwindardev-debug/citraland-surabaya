@@ -35,7 +35,7 @@ export default async function ComparePage({
         {types.length === 0 ? (
           <div className="mt-8 rounded-[var(--radius-lg)] border border-border bg-surface p-12 text-center text-muted">
             Belum ada tipe dipilih.{" "}
-            <Link href="/clusters" className="text-accent-text hover:underline">
+            <Link href="/clusters" className="text-accent-text underline hover:no-underline">
               Jelajahi cluster
             </Link>{" "}
             dan tekan “Bandingkan” pada tipe rumah.

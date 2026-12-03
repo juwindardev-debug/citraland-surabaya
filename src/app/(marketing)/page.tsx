@@ -5,7 +5,7 @@ import { listClusters, listMasterPlanClusters } from "@/lib/services/catalog";
 import { listFacilities, listTestimonials, listFaqs, listArticles } from "@/lib/services/content";
 import { formatIDR } from "@/lib/domain/money";
 import { Reveal } from "@/components/landing/reveal";
-import { ScrollFX } from "@/components/landing/scroll-fx";
+import { ScrollFXMount } from "@/components/landing/scroll-fx-mount";
 import { CountUp } from "@/components/landing/count-up";
 import { Marquee } from "@/components/landing/marquee";
 import { TestimonialCard } from "@/components/site/testimonial-card";
@@ -41,7 +41,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <ScrollFX />
+      <ScrollFXMount />
       <SiteHeader />
       <main>
         <section className="relative min-h-[88vh] overflow-hidden border-b border-border">
