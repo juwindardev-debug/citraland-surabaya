@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { logoutAction } from "@/lib/actions/auth";
+import { useTranslations } from "next-intl";
 
 export interface NavItem {
   href: string;
@@ -42,6 +43,7 @@ export function AppShell({
   nav: NavItem[];
   children: React.ReactNode;
 }) {
+  const t = useTranslations("account");
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const isActive = (href: string) =>
@@ -101,7 +103,7 @@ export function AppShell({
           <form action={logoutAction}>
             <button className="inline-flex items-center gap-1.5 rounded-full border border-border-strong px-3 py-1.5 text-sm text-fg hover:bg-surface">
               <LogOut className="h-3.5 w-3.5" aria-hidden />
-              Keluar
+              {t("logout")}
             </button>
           </form>
         </div>
@@ -112,7 +114,7 @@ export function AppShell({
           {NavLinks}
           <div className="mt-6 border-t border-border pt-4">
             <Link href="/" className="flex items-center gap-2 rounded-[var(--radius-md)] px-3 py-2 text-sm text-muted hover:bg-surface hover:text-fg">
-              <Home className="h-4 w-4" aria-hidden /> Lihat situs
+              <Home className="h-4 w-4" aria-hidden /> {t("viewSite")}
             </Link>
           </div>
         </aside>

@@ -29,8 +29,8 @@ Agent visit schedule calendar,agent,must,yes,yes,M5 (day view + confirm/complete
 Admin CRUD clusters/types/facilities/articles/agents,admin,must,yes,no,FR-21
 Admin funnel analytics dashboard,admin,must,yes,yes,M5 (recharts)
 RBAC and audit log on sensitive actions,security,must,yes,partial,M1: RBAC+session guards done; audit logging wired (register); more actions in M4/M5
-Bilingual ID/EN,i18n,must,yes,no,FR-23
-Dark/light theme default light,i18n,must,yes,no,FR-23
+Bilingual ID/EN,i18n,must,yes,yes,M7 (next-intl cookie; public + app chrome)
+Dark/light theme default light,i18n,must,yes,yes,"M7 (next-themes; evening dark, AA)"
 Responsive and reduced-motion and WCAG AA,a11y,must,yes,no,FR-24
 Atomic anti-overbooking via conditional UPDATE,booking,must,yes,yes,"M4 (verified, incl. concurrency)"
 One active visit per lead (partial unique index),booking,must,yes,yes,M4 (verified)

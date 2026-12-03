@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useActionState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { bookVisitAction } from "@/lib/actions/booking";
 import type { ActionResult } from "@/lib/actions/types";
-import { useActionState } from "react";
 import { Field } from "@/components/ui/field";
 import { Input, Textarea } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -21,19 +21,15 @@ export interface SlotDTO {
 }
 
 export function BookingFlow({ slots }: { slots: SlotDTO[] }) {
+  const t = useTranslations("book");
   const router = useRouter();
   const [state, formAction] = useActionState<ActionResult, FormData>(bookVisitAction, undefined);
   const [slotId, setSlotId] = useState<string>(slots.find((s) => s.remaining > 0)?.id ?? "");
-  // One idempotency key per form mount — repeated submits reuse it (safe retries).
   const [idemKey] = useState(() => (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : String(Date.now())));
 
-  // On success, navigate to the manage page using the token echoed in the message.
   if (state?.success) {
     const m = state.success.match(/\/booking\/([a-f0-9]+)/i);
-    if (m && m[1]) {
-      // client-side redirect once
-      if (typeof window !== "undefined") router.replace(`/booking/${m[1]}`);
-    }
+    if (m && m[1] && typeof window !== "undefined") router.replace(`/booking/${m[1]}`);
   }
 
   return (
@@ -43,9 +39,9 @@ export function BookingFlow({ slots }: { slots: SlotDTO[] }) {
       <input type="hidden" name="idempotencyKey" value={idemKey} />
 
       <div>
-        <h2 className="mb-2 font-display text-lg font-semibold text-fg">1. Pilih jadwal</h2>
+        <h2 className="mb-2 font-display text-lg font-semibold text-fg">{t("step1")}</h2>
         {slots.length === 0 ? (
-          <p className="text-sm text-muted">Belum ada slot tersedia.</p>
+          <p className="text-sm text-muted">{t("noSlots")}</p>
         ) : (
           <div className="grid gap-2 sm:grid-cols-2">
             {slots.map((s) => {
@@ -58,17 +54,10 @@ export function BookingFlow({ slots }: { slots: SlotDTO[] }) {
                   disabled={full}
                   onClick={() => setSlotId(s.id)}
                   aria-pressed={active}
-                  className={cn(
-                    "rounded-[var(--radius-md)] border px-4 py-3 text-left text-sm transition-colors",
-                    full
-                      ? "cursor-not-allowed border-border text-muted opacity-50"
-                      : active
-                        ? "border-primary/60 bg-primary/10"
-                        : "border-border-strong hover:border-primary/40",
-                  )}
+                  className={cn("rounded-[var(--radius-md)] border px-4 py-3 text-left text-sm transition-colors", full ? "cursor-not-allowed border-border text-muted opacity-50" : active ? "border-primary/60 bg-primary/10" : "border-border-strong hover:border-primary/40")}
                 >
                   <div className="font-medium text-fg">{formatSlotWib(new Date(s.startsAt), new Date(s.endsAt))}</div>
-                  <div className="text-xs text-muted">{full ? "Penuh" : `Sisa ${s.remaining} slot`}{s.locationNote ? ` · ${s.locationNote}` : ""}</div>
+                  <div className="text-xs text-muted">{full ? t("full") : t("remaining", { count: s.remaining })}{s.locationNote ? ` · ${s.locationNote}` : ""}</div>
                 </button>
               );
             })}
@@ -77,30 +66,24 @@ export function BookingFlow({ slots }: { slots: SlotDTO[] }) {
       </div>
 
       <div>
-        <h2 className="mb-2 font-display text-lg font-semibold text-fg">2. Data Anda</h2>
+        <h2 className="mb-2 font-display text-lg font-semibold text-fg">{t("step2")}</h2>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Nama" htmlFor="name"><Input id="name" name="name" required /></Field>
-          <Field label="Telepon" htmlFor="phone"><Input id="phone" name="phone" inputMode="tel" required /></Field>
+          <Field label={t("name")} htmlFor="name"><Input id="name" name="name" required /></Field>
+          <Field label={t("phone")} htmlFor="phone"><Input id="phone" name="phone" inputMode="tel" required /></Field>
         </div>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <Field label="Email" htmlFor="email"><Input id="email" name="email" type="email" required /></Field>
-          <Field label="Kota" htmlFor="city"><Input id="city" name="city" /></Field>
+          <Field label={t("email")} htmlFor="email"><Input id="email" name="email" type="email" required /></Field>
+          <Field label={t("city")} htmlFor="city"><Input id="city" name="city" /></Field>
         </div>
-        <div className="mt-4">
-          <Field label="Catatan (opsional)" htmlFor="message"><Textarea id="message" name="message" /></Field>
-        </div>
+        <div className="mt-4"><Field label={t("note")} htmlFor="message"><Textarea id="message" name="message" /></Field></div>
         <label className="mt-4 flex items-start gap-2 text-sm text-muted">
           <input type="checkbox" name="consentMarketing" className="mt-1 h-4 w-4" />
-          Saya setuju dihubungi untuk informasi &amp; penawaran (opsional).
+          {t("consent")}
         </label>
       </div>
 
-      <SubmitButton className="w-full" disabled={!slotId} pendingText="Memproses…">
-        Konfirmasi Kunjungan
-      </SubmitButton>
-      <p className="text-xs text-muted">
-        Data ilustrasi/demo. Anda dapat membatalkan/menjadwalkan ulang via tautan yang diberikan setelah booking.
-      </p>
+      <SubmitButton className="w-full" disabled={!slotId} pendingText="…">{t("submit")}</SubmitButton>
+      <p className="text-xs text-muted">{t("footnote")}</p>
     </form>
   );
 }
