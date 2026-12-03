@@ -124,3 +124,36 @@ body {
 .hairline {
   border-color: var(--color-border);
 }
+
+/* Slow Ken-Burns for the hero image (GPU transform only). Auto-stopped by the
+   prefers-reduced-motion rule above (animation-duration ~0). */
+@keyframes citraland-kenburns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.08) translate3d(-1.5%, -1.5%, 0);
+  }
+}
+.animate-kenburns {
+  animation: citraland-kenburns 22s ease-out both alternate infinite;
+  will-change: transform;
+}
+
+/* Infinite marquee (CSS-only, cheap). */
+@keyframes citraland-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.animate-marquee {
+  animation: citraland-marquee 36s linear infinite;
+  will-change: transform;
+}
+.marquee-mask {
+  -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}

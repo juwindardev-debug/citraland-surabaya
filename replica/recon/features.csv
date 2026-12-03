@@ -1,7 +1,7 @@
 feature,area,priority,original,clone,notes
-Cinematic landing hero with editorial headline and CTA,landing,must,yes,no,FR-01
-Landing trust stats (hectares/families/clusters/years),landing,must,yes,no,FR-01
-Landing value pillars Green/Clean/Modern/Connected,landing,must,yes,no,FR-01
+Cinematic landing hero with editorial headline and CTA,landing,must,yes,yes,M6 (Ken-Burns hero + lazy GSAP/Lenis)
+Landing trust stats (hectares/families/clusters/years),landing,must,yes,yes,M6 (count-up)
+Landing value pillars Green/Clean/Modern/Connected,landing,must,yes,yes,M6
 Interactive master plan with clickable cluster pins,master-plan,must,yes,yes,M2
 Clusters catalogue grid,catalogue,must,yes,yes,M2
 Clusters filter by status/price/type,catalogue,must,yes,yes,M2 (status + price; type via cluster)
