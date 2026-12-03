@@ -24,10 +24,10 @@ Download brochure captures lead,lead,must,yes,no,FR-15
 Auth Argon2id with customer/agent/admin roles,auth,must,yes,yes,M1 (Auth.js v5 + Argon2id; RBAC; routes/middleware)
 Customer my visits reschedule and cancel,account,must,yes,yes,M4
 Favorites and comparison list,favorites,must,yes,partial,M2: favorites (cluster/type) + compare; comparison list = /compare
-Agent dashboard lead pipeline with status updates,agent,must,yes,no,FR-19
-Agent visit schedule calendar,agent,must,yes,no,FR-20
+Agent dashboard lead pipeline with status updates,agent,must,yes,yes,M5
+Agent visit schedule calendar,agent,must,yes,yes,M5 (day view + confirm/complete/cancel)
 Admin CRUD clusters/types/facilities/articles/agents,admin,must,yes,no,FR-21
-Admin funnel analytics dashboard,admin,must,yes,no,FR-21
+Admin funnel analytics dashboard,admin,must,yes,yes,M5 (recharts)
 RBAC and audit log on sensitive actions,security,must,yes,partial,M1: RBAC+session guards done; audit logging wired (register); more actions in M4/M5
 Bilingual ID/EN,i18n,must,yes,no,FR-23
 Dark/light theme default light,i18n,must,yes,no,FR-23
@@ -38,9 +38,9 @@ Idempotent booking requests,booking,must,yes,yes,M4 (verified)
 Cancel releases capacity exactly once,booking,must,yes,yes,M4 (verified)
 Reschedule atomic (reserve new + release old),booking,must,yes,yes,M4 (verified)
 Guest access via hashed token with expiry,account,must,yes,yes,"M4 (/booking/[token], sha256, 30d expiry)"
-Lead status history recorded in transaction,crm,must,yes,no,AC-14
-Marketing attribution captured not overwritten,crm,must,yes,no,AC-15
-Analytics lead by source/status and conversions,analytics,must,yes,no,AC-16
+Lead status history recorded in transaction,crm,must,yes,yes,M5 (history shown + written)
+Marketing attribution captured not overwritten,crm,must,yes,yes,M4/M5 (captured; shown in detail)
+Analytics lead by source/status and conversions,analytics,must,yes,yes,M5
 Money integer Rupiah BIGINT no floats,money,must,yes,no,ADR-0004
 Privacy notice consent and disclaimer,privacy,must,yes,no,AC-17
 Synthetic demo data only,privacy,must,yes,no,AC-18

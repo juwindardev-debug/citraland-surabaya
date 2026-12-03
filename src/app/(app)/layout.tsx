@@ -14,6 +14,7 @@ const NAV_BY_ROLE: Record<Role, NavItem[]> = {
   ],
   admin: [
     { href: "/app/admin", label: "Analitik" },
+    { href: "/app/admin/leads", label: "Prospek" },
     { href: "/app/admin/clusters", label: "Cluster" },
     { href: "/app/admin/types", label: "Tipe Rumah" },
   ],
