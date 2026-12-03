@@ -3,6 +3,7 @@
  */
 import { and, asc, desc, eq, ilike, inArray, lte, gte, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
+import { qref } from "@/lib/db/sql-helpers";
 import { clusters, houseTypes, houseTypeImages, facilities, clusterFacilities } from "@/lib/db/schema";
 import { pageCount, type ClusterParams } from "@/lib/domain/catalog";
 
@@ -61,7 +62,9 @@ export async function listClusters(params: ClusterParams): Promise<ClusterListRe
       locationNote: clusters.locationNote,
       mapX: clusters.mapX,
       mapY: clusters.mapY,
-      typeCount: sql<number>`(select count(*) from ${houseTypes} where ${houseTypes.clusterId} = ${clusters.id} and ${houseTypes.isActive} = true)::int`,
+      // NOTE: qualify the outer column as `"clusters"."id"` — a bare `"id"` inside a
+      // correlated subquery resolves to the inner table (house_types.id), yielding 0.
+      typeCount: sql<number>`(select count(*) from ${houseTypes} where ${houseTypes.clusterId} = ${qref(clusters.id)} and ${houseTypes.isActive} = true)::int`,
     })
     .from(clusters)
     .where(where)

@@ -26,10 +26,11 @@ export default async function ClustersPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-[1200px] px-4 py-10 md:px-6">
-        <div className="mb-8">
-          <h1 className="font-display text-3xl font-semibold tracking-tight text-fg">{t("title")}</h1>
-          <p className="mt-1 text-sm text-muted">{params.q ? t("forQuery", { count: total, q: params.q }) : t("count", { count: total })} · demo</p>
+      <main className="mx-auto max-w-[1200px] px-4 py-12 md:px-6">
+        <div className="mb-9">
+          <span className="eyebrow">CitraLand · Master-planned</span>
+          <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight text-fg">{t("title")}</h1>
+          <p className="mt-2 text-sm text-muted">{params.q ? t("forQuery", { count: total, q: params.q }) : t("count", { count: total })} · demo</p>
         </div>
 
         <div className="grid gap-8 md:grid-cols-[240px_1fr]">
@@ -44,22 +45,24 @@ export default async function ClustersPage({ searchParams }: { searchParams: Pro
             ) : (
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {items.map((c) => (
-                  <Link key={c.id} href={`/clusters/${c.slug}`} className="group overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface transition-colors hover:border-accent/50">
-                    <div className="aspect-[4/3] overflow-hidden bg-surface-2">
+                  <Link key={c.id} href={`/clusters/${c.slug}`} className="lift group overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface shadow-[var(--shadow-soft)] hover:border-accent/40">
+                    <div className="relative aspect-[4/3] overflow-hidden bg-surface-2">
                       {c.heroImageUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={c.heroImageUrl} alt={c.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                        <img src={c.heroImageUrl} alt={c.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.06]" />
                       ) : null}
+                      <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+                      <span className={`absolute left-3 top-3 shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-medium backdrop-blur-sm ${STATUS[c.status] ?? STATUS.available}`}>{STATUS_LABEL[c.status] ?? c.status}</span>
                     </div>
-                    <div className="p-5">
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 className="font-display text-lg font-semibold text-fg">{c.name}</h3>
-                        <span className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-medium ${STATUS[c.status] ?? STATUS.available}`}>{STATUS_LABEL[c.status] ?? c.status}</span>
-                      </div>
+                    <div className="p-6">
+                      <h3 className="font-display text-xl font-semibold text-fg">{c.name}</h3>
                       <p className="mt-1 line-clamp-1 text-sm text-muted">{c.tagline}</p>
-                      <div className="mt-3 flex items-center justify-between text-sm">
-                        <span className="text-fg">{tc("from")} <span className="font-medium text-accent-text tabular-nums">{formatIDR(c.priceFromIdr)}</span></span>
-                        <span className="text-xs text-muted">{c.typeCount} {tc("types")}</span>
+                      <div className="mt-4 flex items-end justify-between">
+                        <div>
+                          <div className="text-[11px] uppercase tracking-[0.12em] text-muted">{tc("from")}</div>
+                          <div className="font-display text-lg font-semibold text-accent-text tabular-nums">{formatIDR(c.priceFromIdr)}</div>
+                        </div>
+                        <span className="rounded-full bg-surface-2 px-2.5 py-1 text-xs text-muted">{c.typeCount} {tc("types")}</span>
                       </div>
                     </div>
                   </Link>

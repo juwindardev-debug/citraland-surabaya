@@ -54,7 +54,14 @@
     "testimonialsTitle": "Resident Stories (demo)",
     "faqTitle": "Frequently Asked",
     "ctaTitle": "Build your home in a well-planned garden city.",
-    "ctaDesc": "Schedule a site visit or request information — our team is ready to help."
+    "ctaDesc": "Schedule a site visit or request information — our team is ready to help.",
+    "heroEyebrow": "CitraLand Surabaya · Township concept",
+    "pillarsEyebrow": "The philosophy",
+    "featuredEyebrow": "Choose your home",
+    "facilitiesEyebrow": "Life within the township",
+    "testimonialsEyebrow": "Resident stories",
+    "masterPlanTeaserTitle": "One township, thoughtfully planned.",
+    "masterPlanTeaserDesc": "Explore the master plan layout, each cluster's position, and the township's connectivity on a single map."
   },
   "clusters": {
     "title": "Clusters",

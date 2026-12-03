@@ -5,6 +5,7 @@
  */
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
+import { qref } from "@/lib/db/sql-helpers";
 import { clusters, houseTypes } from "@/lib/db/schema";
 import { slugify } from "@/lib/validators/catalog";
 
@@ -18,7 +19,7 @@ export async function listAllClusters() {
       status: clusters.status,
       priceFromIdr: clusters.priceFromIdr,
       isPublished: clusters.isPublished,
-      typeCount: sql<number>`(select count(*) from ${houseTypes} where ${houseTypes.clusterId} = ${clusters.id})::int`,
+      typeCount: sql<number>`(select count(*) from ${houseTypes} where ${houseTypes.clusterId} = ${qref(clusters.id)})::int`,
     })
     .from(clusters)
     .orderBy(asc(clusters.sortOrder), asc(clusters.name));

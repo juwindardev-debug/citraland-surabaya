@@ -11,10 +11,11 @@ export default async function BookPage() {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-[760px] px-4 py-10 md:px-6">
-        <h1 className="font-display text-3xl font-semibold tracking-tight text-fg">{t("title")}</h1>
+      <main className="mx-auto max-w-[760px] px-4 py-12 md:px-6">
+        <span className="eyebrow">CitraLand · Kunjungan</span>
+        <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight text-fg">{t("title")}</h1>
         <p className="mt-2 text-muted">{t("subtitle")}</p>
-        <div className="mt-6 rounded-[var(--radius-lg)] border border-border bg-surface p-6">
+        <div className="card-luxe mt-7 rounded-[var(--radius-xl)] p-6 md:p-8">
           <BookingFlow
             slots={slots.map((s) => ({ id: s.id, startsAt: s.startsAt.toISOString(), endsAt: s.endsAt.toISOString(), remaining: s.remaining, locationNote: s.locationNote }))}
           />

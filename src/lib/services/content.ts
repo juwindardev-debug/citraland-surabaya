@@ -3,6 +3,7 @@
  */
 import { and, asc, desc, eq, isNotNull, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
+import { qref } from "@/lib/db/sql-helpers";
 import {
   facilities,
   clusterFacilities,
@@ -33,7 +34,7 @@ export async function listFacilities(): Promise<FacilityCard[]> {
       description: facilities.description,
       icon: facilities.icon,
       imageUrl: facilities.imageUrl,
-      clusterCount: sql<number>`(select count(*) from ${clusterFacilities} where ${clusterFacilities.facilityId} = ${facilities.id})::int`,
+      clusterCount: sql<number>`(select count(*) from ${clusterFacilities} where ${clusterFacilities.facilityId} = ${qref(facilities.id)})::int`,
     })
     .from(facilities)
     .orderBy(asc(facilities.category), asc(facilities.name));

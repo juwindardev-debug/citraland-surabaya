@@ -32,7 +32,7 @@ export function ClusterFilters({ current }: { current: { q: string; status: stri
   };
 
   return (
-    <aside className="space-y-6 md:sticky md:top-20">
+    <aside className="card-luxe space-y-6 rounded-[var(--radius-lg)] p-5 md:sticky md:top-20">
       <form onSubmit={(e) => { e.preventDefault(); apply({ q }); }} className="flex items-center gap-2">
         <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("searchPlaceholder")} aria-label={t("searchPlaceholder")} className="h-9" />
         <Button type="submit" size="sm" disabled={pending}>{tc("search")}</Button>

@@ -54,9 +54,9 @@ export function BookingFlow({ slots }: { slots: SlotDTO[] }) {
                   disabled={full}
                   onClick={() => setSlotId(s.id)}
                   aria-pressed={active}
-                  className={cn("rounded-[var(--radius-md)] border px-4 py-3 text-left text-sm transition-colors", full ? "cursor-not-allowed border-border text-muted opacity-50" : active ? "border-primary/60 bg-primary/10" : "border-border-strong hover:border-primary/40")}
+                  className={cn("rounded-[var(--radius-md)] border px-4 py-3 text-left text-sm transition-all", full ? "cursor-not-allowed border-border text-muted opacity-50" : active ? "border-primary bg-primary/10 ring-1 ring-primary/30 shadow-[var(--shadow-soft)]" : "border-border-strong hover:border-primary/40 hover:bg-surface")}
                 >
-                  <div className="font-medium text-fg">{formatSlotWib(new Date(s.startsAt), new Date(s.endsAt))}</div>
+                  <div className={cn("font-medium", active ? "text-primary" : "text-fg")}>{formatSlotWib(new Date(s.startsAt), new Date(s.endsAt))}</div>
                   <div className="text-xs text-muted">{full ? t("full") : t("remaining", { count: s.remaining })}{s.locationNote ? ` · ${s.locationNote}` : ""}</div>
                 </button>
               );

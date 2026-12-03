@@ -54,7 +54,14 @@
     "testimonialsTitle": "Kata Penghuni (demo)",
     "faqTitle": "Pertanyaan Umum",
     "ctaTitle": "Wujudkan hunian di kota taman yang tertata.",
-    "ctaDesc": "Jadwalkan kunjungan lokasi atau minta informasi — tim kami siap membantu."
+    "ctaDesc": "Jadwalkan kunjungan lokasi atau minta informasi — tim kami siap membantu.",
+    "heroEyebrow": "CitraLand Surabaya · Konsep township",
+    "pillarsEyebrow": "Filosofi kawasan",
+    "featuredEyebrow": "Pilih hunian Anda",
+    "facilitiesEyebrow": "Hidup di dalam kawasan",
+    "testimonialsEyebrow": "Cerita penghuni",
+    "masterPlanTeaserTitle": "Satu kawasan, tertata menyeluruh.",
+    "masterPlanTeaserDesc": "Lihat tata letak master plan, posisi tiap cluster, dan konektivitas kawasan dalam satu peta."
   },
   "clusters": {
     "title": "Cluster",

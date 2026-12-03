@@ -6,6 +6,7 @@
  */
 import { and, asc, desc, eq, gte, lt, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
+import { qref } from "@/lib/db/sql-helpers";
 import {
   leads,
   leadStatusHistory,
@@ -48,7 +49,7 @@ export async function listAgentLeads(agentId: string): Promise<AgentLeadRow[]> {
       source: leads.source,
       clusterName: clusters.name,
       createdAt: leads.createdAt,
-      hasActiveVisit: sql<boolean>`exists (select 1 from ${visits} where ${visits.leadId} = ${leads.id} and ${visits.status} in ('scheduled','confirmed'))`,
+      hasActiveVisit: sql<boolean>`exists (select 1 from ${visits} where ${visits.leadId} = ${qref(leads.id)} and ${visits.status} in ('scheduled','confirmed'))`,
     })
     .from(leads)
     .leftJoin(clusters, eq(clusters.id, leads.clusterId))
@@ -281,7 +282,7 @@ export async function getAdminAnalytics(days = 30): Promise<AdminAnalytics> {
       firstContactedAt: leads.firstContactedAt,
       wonAt: leads.wonAt,
       lostAt: leads.lostAt,
-      hasVisit: sql<boolean>`exists (select 1 from ${visits} where ${visits.leadId} = ${leads.id})`,
+      hasVisit: sql<boolean>`exists (select 1 from ${visits} where ${visits.leadId} = ${qref(leads.id)})`,
     })
     .from(leads);
 
