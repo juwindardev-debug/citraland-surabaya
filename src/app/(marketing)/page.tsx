@@ -65,7 +65,7 @@ export default async function HomePage() {
         </section>
 
         <section className="mx-auto max-w-[1200px] px-4 py-14 md:px-6">
-          <div className="grid grid-cols-2 gap-6 md:grid-cols-4" data-reveal>
+          <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
             {stats.map((s) => (
               <div key={s.label}>
                 <div className="font-display text-3xl font-semibold text-fg sm:text-4xl"><CountUp to={s.value} suffix={s.suffix} /></div>

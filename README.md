@@ -28,9 +28,9 @@ those needs — not clone their layout. (References that inform the *craft* are 
 `docs/07-design-references.md`.)
 
 ## Stack (same proven baseline as #1–#3, + a few justified additions)
-Next.js 15 · React 19 · Tailwind v4 · Drizzle · Neon (US-East) · Auth.js + Argon2id · Zod ·
+Next.js **16.4.6** (Turbopack) · React 19 · Tailwind v4 · Drizzle · Neon (US-East) · Auth.js v5 + Argon2id · Zod ·
 next-intl (ID/EN) · next-themes · recharts · Radix/cva · embla · tanstack-table · RHF · cmdk ·
-vaul · **react-day-picker** · **@tanstack/react-query** · motion · (lazy) GSAP/Lenis + optional 3D.
+vaul · **react-day-picker** · **@tanstack/react-query** · motion · (lazy) GSAP/Lenis.
 Playwright + axe · Vitest. Deploy Netlify + Neon.
 
 ## Quality gates (replica-skill + standard)
@@ -44,22 +44,25 @@ Plus typecheck, lint, Vitest, Playwright + axe, `audit --prod`, perf-budget (sha
 - [02 Architecture & stack](docs/02-architecture.md) · [03 Database design](docs/03-database-design.md)
 - [04 Design system](docs/04-design-system.md) · [05 Deployment](docs/05-deployment-free-tier.md)
 - [06 Roadmap & QA](docs/06-roadmap-qa.md) · [07 Design references](docs/07-design-references.md)
-- [08 Privacy & data](docs/08-privacy-and-data.md) · [09 Audit report](docs/09-audit-report.md)
+- [08 Privacy & data](docs/08-privacy-and-data.md) · [09 QA & security](docs/09-qa-security.md)
+- [10 Deploy guide](docs/10-deploy-guide.md) · [11 Case study](docs/11-case-study.md)
+- Milestone reports `docs/10-m0…`, `docs/11-m1…`…`docs/18-m8-completion-report.md`
 - [ADRs](docs/adr/) — 0001 Next 16 · 0002 Auth.js v5 · 0003 Booking integrity · 0004 Rupiah BIGINT · 0005 Favorites
 
-## Demo accounts (planned)
-`admin@citraland.test` · `agent@citraland.test` · `buyer@citraland.test` — password `Password123!`
+## Demo accounts (password `Password123!`)
+`admin@citraland.test` · `agent@citraland.test` · `buyer@citraland.test`
 
----
-
-## Status — M0 (Fondasi) ✅ complete & verified
-Next.js **16.4.6** (Turbopack) · React 19 · Tailwind v4 · Drizzle · 18-table schema with booking
-integrity. See `docs/10-m0-completion-report.md` for the factual completion report.
+## Status — through M8 (Hardening & QA) ✅ verified
+M0–M8 complete & verified: **63 unit**, **35 E2E** (incl. axe + security), **13/13** booking-integrity
+harness (concurrency), typecheck/lint clean, **0 prod vulnerabilities**, dual-theme AA, perf guard.
+M9 deployment artifacts ready (`scripts/seed-remote.ps1`, `smoke-live.ps1`, `live-booking.mjs`,
+`screenshots.mjs`, `docs/10-deploy-guide.md`); live deploy requires owner Neon/Netlify credentials.
+Screenshots captured from the production build (`docs/screenshots/`).
 
 ### Local quickstart
 ```bash
 pnpm install
-cp .env.example .env          # set DATABASE_URL (docker: localhost:5433/citraland), AUTH_SECRET
+cp .env.example .env          # DATABASE_URL (docker: localhost:5433/citraland), AUTH_SECRET, BUSINESS_TZ
 pnpm db:migrate               # apply schema (18 tables)
 pnpm db:seed                  # synthetic demo data (password: Password123!)
 pnpm dev                      # http://localhost:3000
@@ -71,6 +74,7 @@ pnpm typecheck && pnpm lint && pnpm test   # unit/integration
 pnpm gates                                 # contrast (light+dark, AA) + parity report
 pnpm test:e2e                              # Playwright + axe (needs a built app)
 pnpm audit:prod                            # production dependency audit
+node scripts/check-perf-guard.mjs          # no heavy JS in initial load
 ```
 
 > **Disclaimer (shown on the site):** Independent Concept Redesign — An unofficial portfolio
