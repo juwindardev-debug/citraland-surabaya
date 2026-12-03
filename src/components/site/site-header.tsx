@@ -36,6 +36,9 @@ export async function SiteHeader() {
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
+          <Link href="/book" className="hidden rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground hover:opacity-90 sm:inline-flex">
+            Book a Visit
+          </Link>
           <Link
             href={accountHref}
             className="inline-flex items-center rounded-full border border-border-strong px-4 py-1.5 text-sm font-medium text-fg hover:bg-surface"

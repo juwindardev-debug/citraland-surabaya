@@ -6,6 +6,7 @@ import { getSession } from "@/lib/auth/session";
 import { isClusterFavorited } from "@/lib/services/favorites";
 import { formatIDR } from "@/lib/domain/money";
 import { ClusterFavoriteButton } from "./cluster-favorite-button";
+import { LeadForm } from "./lead-form";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -104,15 +105,21 @@ export default async function ClusterDetailPage({ params }: { params: Promise<{ 
             </div>
 
             <aside className="h-fit rounded-[var(--radius-lg)] border border-border bg-surface p-5 md:sticky md:top-20">
-              <h2 className="font-display text-lg font-semibold text-fg">Tertarik?</h2>
-              <p className="mt-1 text-sm text-muted">Book a site visit dibangun pada M4. Untuk sekarang, simpan cluster ini ke favorit.</p>
+              <h2 className="font-display text-lg font-semibold text-fg">Book a Site Visit</h2>
+              <p className="mt-1 text-sm text-muted">Jadwalkan kunjungan lokasi.</p>
+              <Link href="/book" className="mt-3 block rounded-full bg-primary px-4 py-2 text-center text-sm font-medium text-primary-foreground hover:opacity-90">
+                Jadwalkan Kunjungan
+              </Link>
               <div className="mt-4 space-y-2 text-sm">
                 <div className="flex justify-between"><span className="text-muted">Lokasi</span><span className="text-fg">{cluster.locationNote ?? "—"}</span></div>
                 <div className="flex justify-between"><span className="text-muted">Jumlah tipe</span><span className="text-fg">{cluster.types.length}</span></div>
               </div>
-              <Link href="/master-plan" className="mt-4 block rounded-full border border-border-strong px-4 py-2 text-center text-sm text-fg hover:bg-surface-2">
-                Lihat di Master Plan
-              </Link>
+              <div className="mt-5 border-t border-border pt-4">
+                <h3 className="font-display text-base font-semibold text-fg">Minta Informasi</h3>
+                <div className="mt-2">
+                  <LeadForm clusterId={cluster.id} />
+                </div>
+              </div>
             </aside>
           </div>
         </div>
