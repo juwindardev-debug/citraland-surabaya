@@ -8,10 +8,10 @@
 [build.environment]
   NODE_VERSION = "22"
   PNPM_VERSION = "9"
-  # AUTH_URL is the public site URL (not a secret). Skip it in the secrets scan so
-  # docs/README mentioning it don't fail the build. Only DATABASE_URL and AUTH_SECRET
-  # are real secrets.
-  SECRETS_SCAN_OMIT_KEYS = "AUTH_URL"
+  # AUTH_URL (public URL) and BUSINESS_TZ ("Asia/Jakarta") are non-secret config values that
+  # appear throughout code/docs, so the secrets scanner flags them as false positives. Skip both.
+  # Only DATABASE_URL and AUTH_SECRET are real secrets.
+  SECRETS_SCAN_OMIT_KEYS = "AUTH_URL,BUSINESS_TZ"
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
