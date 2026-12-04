@@ -44,17 +44,18 @@ export default async function HouseTypeDetailPage({ params }: { params: Promise<
 
         <div className="grid gap-10 md:grid-cols-2">
           <div>
+            {/* Primary house photo (from the gallery) — deliberately NOT a floor plan. */}
             <div className="overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface-2">
-              {type.floorPlanUrl ? (
+              {type.imageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={type.floorPlanUrl} alt={type.name} className="aspect-[4/3] w-full object-cover" />
+                <img src={type.imageUrl} alt={`${type.name} — foto hunian (demo)`} className="aspect-[4/3] w-full object-cover" />
               ) : (
-                <div className="grid aspect-[4/3] place-items-center text-muted">—</div>
+                <div className="grid aspect-[4/3] place-items-center text-muted">Foto belum tersedia</div>
               )}
             </div>
-            {type.images.length > 0 ? (
+            {type.images.length > 1 ? (
               <div className="mt-3 grid grid-cols-3 gap-2">
-                {type.images.slice(0, 3).map((img) => (
+                {type.images.slice(1, 4).map((img) => (
                   <div key={img.id} className="overflow-hidden rounded-[var(--radius-sm)] border border-border bg-surface-2">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={img.url} alt={img.alt ?? type.name} loading="lazy" className="aspect-square w-full object-cover" />
@@ -62,6 +63,22 @@ export default async function HouseTypeDetailPage({ params }: { params: Promise<
                 ))}
               </div>
             ) : null}
+
+            {/* Floor plan — shown only when a real one exists; otherwise an honest, labelled placeholder. */}
+            <div className="mt-4 rounded-[var(--radius-lg)] border border-border bg-surface p-4">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <h2 className="font-display text-sm font-semibold text-fg">Denah lantai</h2>
+                <span className="rounded-full border border-border-strong px-2 py-0.5 text-[11px] text-muted">Ilustrasi/demo</span>
+              </div>
+              {type.floorPlanUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={type.floorPlanUrl} alt={`Denah ${type.name}`} className="w-full rounded-[var(--radius-md)] border border-border object-cover" />
+              ) : (
+                <div className="grid aspect-[16/9] place-items-center rounded-[var(--radius-md)] border border-dashed border-border bg-surface-2 px-4 text-center text-xs text-muted">
+                  Denah belum tersedia untuk data demo ini.
+                </div>
+              )}
+            </div>
           </div>
 
           <div>

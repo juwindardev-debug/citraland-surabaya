@@ -46,6 +46,16 @@ test.describe("Catalog (M2)", () => {
     }
   });
 
+  // U0: property detail must separate the house photo from the floor plan and be honest
+  // about missing plans (never pass a photo off as a floor plan).
+  test("property detail shows a house photo and a labelled floor-plan section", async ({ page }) => {
+    await page.goto("/types/taman-45");
+    await expect(page.getByRole("heading", { level: 1, name: /Taman 45/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Denah lantai/i })).toBeVisible();
+    // a primary house photo is rendered (demo label mentions "foto hunian")
+    await expect(page.getByAltText(/foto hunian/i).first()).toBeVisible();
+  });
+
   test("public catalog pages have no serious a11y violations", async ({ page }) => {
     for (const path of ["/", "/clusters", "/master-plan"]) {
       await page.goto(path);

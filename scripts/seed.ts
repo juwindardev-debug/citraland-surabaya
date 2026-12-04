@@ -160,15 +160,19 @@ async function main() {
         floors: t.floors,
         priceFromIdr: t.price,
         description: `Tipe ${t.name} — data ilustrasi/demo.`,
-        floorPlanUrl: t.img,
+        // NOTE: floorPlanUrl is reserved for a real architectural floor plan. We do NOT
+        // have verified floor plans for the demo, so it stays null (rendered as a clearly
+        // labelled placeholder) — never substitute a photo here (avoids misrepresentation).
+        floorPlanUrl: null,
       })),
     )
     .returning();
 
-  // Gallery images per type (subset) — alternate warm interiors for variety.
+  // Gallery images per type — primary (position 0) + one warm interior for every type,
+  // so type cards always have a real photo (imageUrl comes from the gallery, NOT the floor plan).
   const galleryInteriors = ["1554995207-c18c203602cb", "1502672260266-1c1ef2d93688", "1616486338812-3dadae4b4ace", "1618221195710-dd6b41faaea6", "1616594039964-ae9021a400a0", "1600210492486-724fe5c67fb0"];
   await db.insert(houseTypeImages).values(
-    typeRows.slice(0, 6).flatMap((t, i) => [
+    typeRows.flatMap((t, i) => [
       { houseTypeId: t.id, url: typeDefs[i].img, alt: t.name, position: 0 },
       { houseTypeId: t.id, url: ti(galleryInteriors[i % galleryInteriors.length]), alt: `${t.name} interior`, position: 1 },
     ]),

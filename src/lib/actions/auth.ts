@@ -37,6 +37,10 @@ export async function loginAction(_prev: ActionResult, formData: FormData): Prom
     });
   } catch (error) {
     if (error instanceof AuthError) return { error: "Email atau password salah." };
+    // Success path: signIn establishes the session then throws NEXT_REDIRECT. Reset the
+    // counter HERE (before rethrowing) so a successful login clears the attempt window —
+    // otherwise legitimate successive logins would keep accumulating toward the limit.
+    resetRateLimit(`login:${emailKey}`);
     throw error; // NEXT_REDIRECT — expected on success
   }
   resetRateLimit(`login:${emailKey}`);

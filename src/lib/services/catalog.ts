@@ -125,6 +125,19 @@ export interface ClusterDetail {
   nearbyFacilities: { id: string; name: string; category: string; icon: string | null; distanceNote: string | null }[];
 }
 
+/** Map houseTypeId → its primary (lowest-position) gallery image URL. */
+async function primaryImageMap(houseTypeIds: string[]): Promise<Map<string, string>> {
+  if (houseTypeIds.length === 0) return new Map();
+  const rows = await db
+    .select({ houseTypeId: houseTypeImages.houseTypeId, url: houseTypeImages.url, position: houseTypeImages.position })
+    .from(houseTypeImages)
+    .where(inArray(houseTypeImages.houseTypeId, houseTypeIds))
+    .orderBy(asc(houseTypeImages.position));
+  const map = new Map<string, string>();
+  for (const r of rows) if (!map.has(r.houseTypeId)) map.set(r.houseTypeId, r.url);
+  return map;
+}
+
 export async function getClusterBySlug(slug: string): Promise<ClusterDetail | null> {
   const [c] = await db.select().from(clusters).where(eq(clusters.slug, slug)).limit(1);
   if (!c || !c.isPublished) return null;
@@ -145,6 +158,8 @@ export async function getClusterBySlug(slug: string): Promise<ClusterDetail | nu
     .from(houseTypes)
     .where(and(eq(houseTypes.clusterId, c.id), eq(houseTypes.isActive, true)))
     .orderBy(asc(houseTypes.priceFromIdr));
+
+  const imgMap = await primaryImageMap(types.map((t) => t.id));
 
   const nearby = await db
     .select({
@@ -182,7 +197,7 @@ export async function getClusterBySlug(slug: string): Promise<ClusterDetail | nu
       buildAreaM2: t.buildAreaM2,
       floors: t.floors,
       priceFromIdr: t.priceFromIdr,
-      imageUrl: t.floorPlanUrl,
+      imageUrl: imgMap.get(t.id) ?? null,
     })),
     nearbyFacilities: nearby,
   };
@@ -227,7 +242,7 @@ export async function getHouseTypeBySlug(slug: string): Promise<HouseTypeDetail 
 
   return {
     ...t,
-    imageUrl: t.floorPlanUrl,
+    imageUrl: images[0]?.url ?? null,
     images,
   };
 }
@@ -255,8 +270,9 @@ export async function getHouseTypesByIds(ids: string[]): Promise<HouseTypeCard[]
 
   // preserve requested order
   const map = new Map(rows.map((r) => [r.id, r]));
-  return ids
+  const ordered = ids
     .map((id) => map.get(id))
-    .filter((r): r is (typeof rows)[number] => !!r)
-    .map((t) => ({ ...t, imageUrl: t.floorPlanUrl }));
+    .filter((r): r is (typeof rows)[number] => !!r);
+  const imgMap = await primaryImageMap(ordered.map((t) => t.id));
+  return ordered.map((t) => ({ ...t, imageUrl: imgMap.get(t.id) ?? null }));
 }

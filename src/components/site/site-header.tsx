@@ -4,12 +4,15 @@ import { getSession } from "@/lib/auth/session";
 import { homeForRole, type Role } from "@/lib/auth/permissions";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LocaleSwitcher } from "@/components/locale-switcher";
+import { MobileNav } from "@/components/site/mobile-nav";
+import { PRIMARY_NAV, SECONDARY_NAV } from "@/components/site/nav-items";
 
 export async function SiteHeader() {
   const t = await getTranslations("nav");
   const session = await getSession();
   const role = session?.user?.role as Role | undefined;
   const accountHref = role ? homeForRole(role) : "/login";
+  const accountLabel = session?.user ? t("account") : t("login");
 
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-bg/80 backdrop-blur-md supports-[backdrop-filter]:bg-bg/70">
@@ -20,11 +23,11 @@ export async function SiteHeader() {
         </Link>
 
         <nav className="ml-3 hidden items-center gap-0.5 lg:flex" aria-label="Primary">
-          <Link href="/master-plan" className="rounded-full px-3 py-1.5 text-sm text-muted transition-colors hover:bg-surface hover:text-fg">{t("masterPlan")}</Link>
-          <Link href="/clusters" className="rounded-full px-3 py-1.5 text-sm text-muted transition-colors hover:bg-surface hover:text-fg">{t("clusters")}</Link>
-          <Link href="/facilities" className="rounded-full px-3 py-1.5 text-sm text-muted transition-colors hover:bg-surface hover:text-fg">{t("facilities")}</Link>
-          <Link href="/location" className="rounded-full px-3 py-1.5 text-sm text-muted transition-colors hover:bg-surface hover:text-fg">{t("location")}</Link>
-          <Link href="/insights" className="rounded-full px-3 py-1.5 text-sm text-muted transition-colors hover:bg-surface hover:text-fg">{t("insights")}</Link>
+          {PRIMARY_NAV.map((item) => (
+            <Link key={item.href} href={item.href} className="rounded-full px-3 py-1.5 text-sm text-muted transition-colors hover:bg-surface hover:text-fg">
+              {t(item.labelKey)}
+            </Link>
+          ))}
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
@@ -33,9 +36,17 @@ export async function SiteHeader() {
           <Link href="/book" className="hidden rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-[var(--shadow-soft)] transition hover:opacity-90 sm:inline-flex">
             {t("book")}
           </Link>
-          <Link href={accountHref} className="inline-flex items-center rounded-full border border-border-strong px-4 py-2 text-sm font-medium text-fg transition hover:bg-surface">
-            {session?.user ? t("account") : t("login")}
+          <Link href={accountHref} className="hidden items-center rounded-full border border-border-strong px-4 py-2 text-sm font-medium text-fg transition hover:bg-surface sm:inline-flex">
+            {accountLabel}
           </Link>
+          <MobileNav
+            primary={PRIMARY_NAV.map((i) => ({ href: i.href, label: t(i.labelKey) }))}
+            secondary={SECONDARY_NAV.map((i) => ({ href: i.href, label: t(i.labelKey) }))}
+            bookLabel={t("book")}
+            accountLabel={accountLabel}
+            accountHref={accountHref}
+            menuLabel={t("menu")}
+          />
         </div>
       </div>
     </header>

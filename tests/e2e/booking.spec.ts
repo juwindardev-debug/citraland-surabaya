@@ -19,7 +19,7 @@ test.describe("Booking (M4)", () => {
 
     // redirects to /booking/<token>
     await page.waitForURL(/\/booking\/[a-f0-9]+/, { timeout: 20000 });
-    await expect(page.getByText(/Referensi LD-/i)).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Referensi LD-/i })).toBeVisible();
   });
 
   test("book page has no serious a11y violations", async ({ page }) => {
