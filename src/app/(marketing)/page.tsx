@@ -66,7 +66,7 @@ export default async function HomePage() {
       <SiteHeader />
       <main>
         {/* Hero */}
-        <section className="relative min-h-[92vh]">
+        <section className="relative min-h-[calc(100vh-10rem)]">
           <div className="absolute inset-0 overflow-hidden" data-parallax="0.15">
             <Image src={HERO_IMG} alt="" aria-hidden fill priority sizes="100vw" className="animate-kenburns object-cover" />
           </div>
@@ -74,7 +74,7 @@ export default async function HomePage() {
           <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-black/55 via-transparent to-transparent" />
           <div className="grain absolute inset-0" aria-hidden />
 
-          <div className="relative mx-auto flex min-h-[92vh] max-w-[1200px] flex-col justify-end px-4 pb-16 pt-28 md:px-6 md:pb-24">
+          <div className="relative mx-auto flex min-h-[calc(100vh-10rem)] max-w-[1200px] flex-col justify-end px-4 pb-16 pt-28 md:px-6 md:pb-24">
             <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/25 bg-white/5 px-4 py-1.5 text-[11px] uppercase tracking-[0.28em] text-white/85 backdrop-blur-sm">
               <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />
               {t("heroBadge")}
