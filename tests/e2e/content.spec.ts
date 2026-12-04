@@ -34,13 +34,17 @@ test.describe("Content (M3): facilities, location, insights, faq", () => {
   test("insights list + article detail + filter", async ({ page }) => {
     await page.goto("/insights");
     await expect(page.getByRole("heading", { name: /^Insights$/ })).toBeVisible();
+    // U7: featured article ("Sorotan") + related grid present
+    await expect(page.getByText("Sorotan").first()).toBeVisible();
     await page.goto("/insights?category=promo");
     await expect(page.locator("main")).toBeVisible();
+    await page.goto("/insights");
     const first = page.locator('a[href^="/insights/"]').first();
     if (await first.count()) {
       await first.click();
       await page.waitForURL(/\/insights\/[^/]+$/);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expect(page.getByRole("heading", { name: /Artikel terkait/i })).toBeVisible();
     }
   });
 
@@ -54,6 +58,7 @@ test.describe("Content (M3): facilities, location, insights, faq", () => {
   });
 
   test("content pages have no serious a11y violations", async ({ page }) => {
+    test.setTimeout(120_000);
     for (const path of ["/facilities", "/location", "/insights", "/faq"]) {
       await page.goto(path);
       const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();

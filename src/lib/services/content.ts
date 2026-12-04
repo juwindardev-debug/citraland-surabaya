@@ -163,6 +163,28 @@ export async function getArticleBySlug(slug: string): Promise<ArticleDetail | nu
   };
 }
 
+/** Related articles (same category, excluding current; falls back to latest). */
+export async function getRelatedArticles(currentId: string, category: string, limit = 3): Promise<ArticleCard[]> {
+  const rows = await db
+    .select({
+      id: articles.id,
+      slug: articles.slug,
+      title: articles.title,
+      excerpt: articles.excerpt,
+      coverUrl: articles.coverUrl,
+      category: articles.category,
+      publishedAt: articles.publishedAt,
+    })
+    .from(articles)
+    .where(and(eq(articles.isPublished, true), ne(articles.id, currentId)))
+    .orderBy(desc(articles.publishedAt), desc(articles.createdAt))
+    .limit(limit + 3);
+  // Prefer same category first, then the rest.
+  const same = rows.filter((r) => r.category === category);
+  const others = rows.filter((r) => r.category !== category);
+  return [...same, ...others].slice(0, limit);
+}
+
 /* ------------------------------ testimonials/faq --------------------------- */
 export async function listTestimonials() {
   return db

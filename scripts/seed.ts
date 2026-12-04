@@ -316,10 +316,66 @@ async function main() {
 
   /* ------------------------------ content ------------------------------- */
   await db.insert(articles).values([
-    { slug: "open-house-demo", title: "Open House (Demo)", excerpt: "Contoh promo ilustrasi.", body: "Konten demo — bukan promo resmi.", category: "promo", coverUrl: u("1600585154340-be6161a56a0c"), publishedAt: new Date() },
-    { slug: "progress-pembangunan-demo", title: "Progress Pembangunan (Demo)", excerpt: "Contoh berita ilustrasi.", body: "Konten demo — bukan berita resmi.", category: "news", coverUrl: u("1605276374104-dee2a0ed3cd6"), publishedAt: new Date() },
-    { slug: "tips-memilih-hunian", title: "Tips Memilih Hunian Keluarga", excerpt: "Panduan umum (demo).", body: "Konten edukasi umum, ilustrasi.", category: "news", coverUrl: u("1554995207-c18c203602cb"), publishedAt: new Date() },
-    { slug: "promo-brosur-demo", title: "Unduh Brosur (Demo)", excerpt: "Contoh penawaran ilustrasi.", body: "Konten demo — bukan penawaran resmi.", category: "promo", coverUrl: u("1616486338812-3dadae4b4ace"), publishedAt: new Date() },
+    {
+      slug: "open-house-demo",
+      title: "Open House Akhir Pekan (Demo)",
+      excerpt: "Contoh promo ilustrasi open house kawasan — suasana, agenda, dan cara berkunjung.",
+      body:
+        "Ini adalah contoh artikel promo untuk demonstrasi portofolio — bukan penawaran resmi.\n\n" +
+        "Open house kawasan biasanya menampilkan unit contoh, area hijau, dan fasilitas utama. Pada versi demo ini, agenda, jadwal, dan lokasi bersifat ilustratif dan dibuat untuk menunjukkan bagaimana sebuah promo dapat disajikan secara editorial.\n\n" +
+        "Jika Anda ingin merasakan alur lengkapnya, cukup tekan tombol Book a Visit untuk menjadwalkan kunjungan pada situs demo ini. Seluruh data (tanggal, slot, dan ketersediaan) adalah simulasi.",
+      category: "promo",
+      coverUrl: u("1600585154340-be6161a56a0c"),
+      publishedAt: new Date(),
+    },
+    {
+      slug: "progress-pembangunan-demo",
+      title: "Menyusuri Progress Pembangunan Kawasan (Demo)",
+      excerpt: "Contoh berita ilustrasi tentang tahapan pembangunan township.",
+      body:
+        "Artikel ini adalah contoh berita untuk demonstrasi — bukan laporan resmi proyek.\n\n" +
+        "Dalam praktiknya, berita progres menampilkan tahapan pekerjaan: infrastruktur dasar, lansekap, hingga penyelesaian unit. Versi demo ini menggunakan foto dan narasi ilustratif untuk memperlihatkan bagaimana sebuah pembaruan pembangunan dapat dikomunikasikan secara jernih dan terpercaya.\n\n" +
+        "Semua angka, tanggal, dan status pada artikel ini bersifat fiktif dan hanya untuk keperluan demonstrasi desain.",
+      category: "news",
+      coverUrl: u("1605276374104-dee2a0ed3cd6"),
+      publishedAt: new Date(),
+    },
+    {
+      slug: "tips-memilih-hunian",
+      title: "Tips Memilih Hunian Keluarga",
+      excerpt: "Panduan umum: pertimbangkan lokasi, tata ruang, dan konektivitas.",
+      body:
+        "Panduan ini bersifat edukasi umum (demo) dan tidak menggantikan saran profesional.\n\n" +
+        "Pertama, pertimbangkan lokasi dan konektivitas: akses tol, sekolah, fasilitas kesehatan, dan ruang terbuka hijau. Kedua, perhatikan tata ruang dan sirkulasi harian keluarga — jumlah kamar, area servis, dan pencahayaan alami.\n\n" +
+        "Ketiga, pikirkan jangka panjang: pertumbuhan kawasan, pengelolaan lingkungan, dan kepastian legalitas. Gunakan fitur Bandingkan pada situs ini untuk menyandingkan beberapa tipe secara berdampingan sebelum memutuskan.",
+      category: "news",
+      coverUrl: u("1554995207-c18c203602cb"),
+      publishedAt: new Date(),
+    },
+    {
+      slug: "promo-brosur-demo",
+      title: "Unduh Brosur Kawasan (Demo)",
+      excerpt: "Contoh penawaran ilustrasi — brosur digital kawasan.",
+      body:
+        "Contoh artikel promo untuk demonstrasi — bukan penawaran resmi.\n\n" +
+        "Brosur digital umumnya merangkum master plan, tipe hunian, dan fasilitas kawasan. Pada versi demo ini, seluruh isi brosur bersifat ilustratif dan dibuat untuk menunjukkan penyajian materi pemasaran yang rapi dan konsisten dengan identitas visual.\n\n" +
+        "Untuk data nyata, silakan hubungi pengembang resmi. Situs ini adalah proyek portofolio konsep independen.",
+      category: "promo",
+      coverUrl: u("1616486338812-3dadae4b4ace"),
+      publishedAt: new Date(),
+    },
+    {
+      slug: "menata-ruang-hijau-demo",
+      title: "Menata Ruang Hijau di Kawasan Tertata (Demo)",
+      excerpt: "Contoh editorial tentang pentingnya ruang terbuka hijau di township.",
+      body:
+        "Artikel editorial contoh (demo) — bukan publikasi resmi.\n\n" +
+        "Ruang terbuka hijau berperan penting: menurunkan suhu, menyerap air, dan menyediakan ruang sosial bagi penghuni. Kawasan tertata biasanya memadukan taman, jalur pejalan kaki, dan area air sebagai bagian dari sistem lingkungan.\n\n" +
+        "Pada situs demo ini, tata letak tersebut divisualisasikan lewat master plan interaktif dan halaman fasilitas agar pengunjung dapat memahami hubungan antar area secara intuitif.",
+      category: "news",
+      coverUrl: u("1501785888041-af3ef285b470"),
+      publishedAt: new Date(),
+    },
   ]);
 
   await db.insert(testimonials).values([
@@ -330,7 +386,7 @@ async function main() {
 
   await db.insert(faqs).values([
     { question: "Apakah data di situs ini resmi?", answer: "Tidak. Ini proyek portofolio konsep independen; semua data ilustrasi/demo.", position: 0 },
-    { question: "Bagaimana cara menjadwalkan kunjungan?", answer: "Gunakan tombol Book a Visit (fitur dibangun pada milestone berikutnya).", position: 1 },
+    { question: "Bagaimana cara menjadwalkan kunjungan?", answer: "Gunakan tombol Book a Visit untuk memilih slot dan menjadwalkan kunjungan pada situs demo ini.", position: 1 },
     { question: "Apakah harga yang tampil final?", answer: "Bukan. Harga bersifat ilustrasi/demo, bukan penawaran resmi.", position: 2 },
   ]);
 
