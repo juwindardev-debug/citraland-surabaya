@@ -108,6 +108,7 @@ export interface HouseTypeCard {
   floors: number;
   priceFromIdr: number;
   imageUrl: string | null;
+  facilityCount?: number;
 }
 
 export interface ClusterDetail {
@@ -286,7 +287,19 @@ export async function getHouseTypesByIds(ids: string[]): Promise<HouseTypeCard[]
     .map((id) => map.get(id))
     .filter((r): r is (typeof rows)[number] => !!r);
   const imgMap = await primaryImageMap(ordered.map((t) => t.id));
-  return ordered.map((t) => ({ ...t, imageUrl: imgMap.get(t.id) ?? null }));
+  const facCount = await facilityCountByCluster([...new Set(ordered.map((t) => t.clusterId))]);
+  return ordered.map((t) => ({ ...t, imageUrl: imgMap.get(t.id) ?? null, facilityCount: facCount.get(t.clusterId) ?? 0 }));
+}
+
+/** Count of facilities linked to each cluster (for comparison / summary). */
+async function facilityCountByCluster(clusterIds: string[]): Promise<Map<string, number>> {
+  if (clusterIds.length === 0) return new Map();
+  const rows = await db
+    .select({ clusterId: clusterFacilities.clusterId, count: sql<number>`count(*)::int` })
+    .from(clusterFacilities)
+    .where(inArray(clusterFacilities.clusterId, clusterIds))
+    .groupBy(clusterFacilities.clusterId);
+  return new Map(rows.map((r) => [r.clusterId, Number(r.count)]));
 }
 
 /** Other active house types in the same cluster (excludes the current one). */

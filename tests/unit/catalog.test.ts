@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { parseClusterParams, clusterParamsToQuery, pageCount, isClusterStatus, isCatalogSort, PAGE_SIZE } from "@/lib/domain/catalog";
-import { parseCompareIds, toggleCompare, compareHref, MAX_COMPARE } from "@/lib/domain/compare";
+import { parseCompareIds, toggleCompare, compareHref, rowDiffers, MAX_COMPARE } from "@/lib/domain/compare";
 
 describe("parseClusterParams", () => {
   it("defaults: newest, page 1, no filters", () => {
@@ -61,5 +61,13 @@ describe("compare helpers", () => {
   });
   it("builds a compare href", () => {
     expect(compareHref(["a", "b", "c", "d"])).toBe("/compare?ids=a,b,c");
+  });
+  it("rowDiffers detects differences (case/space insensitive)", () => {
+    expect(rowDiffers(["3", "3"])).toBe(false);
+    expect(rowDiffers([" 3 ", "3"])).toBe(false);
+    expect(rowDiffers(["3", "4"])).toBe(true);
+    expect(rowDiffers(["Aria", "aria"])).toBe(false);
+    expect(rowDiffers(["90 m²", "45 m²"])).toBe(true);
+    expect(rowDiffers([5])).toBe(false); // single column never "differs"
   });
 });

@@ -27,3 +27,14 @@ export function toggleCompare(current: string[], id: string): string[] {
 export function compareHref(ids: string[]): string {
   return `/compare?ids=${ids.slice(0, MAX_COMPARE).join(",")}`;
 }
+
+/**
+ * True when the given row values are NOT all equal (used to highlight differences).
+ * Comparison is done on the trimmed, lower-cased display string so formatting noise
+ * (case/spacing) does not create false "differences".
+ */
+export function rowDiffers(values: (string | number)[]): boolean {
+  if (values.length < 2) return false;
+  const norm = values.map((v) => String(v).trim().toLowerCase());
+  return new Set(norm).size > 1;
+}
