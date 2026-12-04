@@ -9,6 +9,8 @@ test.describe("Security (M8)", () => {
       expect(h["x-content-type-options"], `${p} nosniff`).toBe("nosniff");
       expect(h["referrer-policy"], `${p} referrer`).toBe("strict-origin-when-cross-origin");
       expect(h["permissions-policy"], `${p} permissions`).toBeTruthy();
+      expect(h["cross-origin-opener-policy"], `${p} coop`).toBe("same-origin");
+      expect(h["cross-origin-resource-policy"], `${p} corp`).toBe("same-origin");
     }
   });
 
