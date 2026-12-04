@@ -1,11 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { ArrowRight, CalendarDays } from "lucide-react";
 import { SiteHeader, SiteFooter } from "@/components/site/site-header";
-import { getHouseTypeBySlug } from "@/lib/services/catalog";
+import { getHouseTypeBySlug, getRelatedHouseTypes } from "@/lib/services/catalog";
 import { getSession } from "@/lib/auth/session";
 import { isHouseTypeFavorited } from "@/lib/services/favorites";
 import { formatIDR } from "@/lib/domain/money";
+import { Gallery } from "@/components/ui/gallery";
+import { LeadForm } from "@/components/site/lead-form";
 import { HouseTypeActions } from "./house-type-actions";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
@@ -23,6 +26,10 @@ export default async function HouseTypeDetailPage({ params }: { params: Promise<
   const session = await getSession();
   const isLoggedIn = !!session?.user;
   const fav = isLoggedIn ? await isHouseTypeFavorited(session!.user.id, type.id) : false;
+  const related = await getRelatedHouseTypes(type.clusterId, type.id, 3);
+
+  const galleryImages =
+    type.images.length > 0 ? type.images : type.imageUrl ? [{ id: "primary", url: type.imageUrl, alt: `${type.name} (demo)` }] : [];
 
   const specs = [
     { label: t("bedrooms"), value: `${type.bedrooms}` },
@@ -44,25 +51,8 @@ export default async function HouseTypeDetailPage({ params }: { params: Promise<
 
         <div className="grid gap-10 md:grid-cols-2">
           <div>
-            {/* Primary house photo (from the gallery) — deliberately NOT a floor plan. */}
-            <div className="overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface-2">
-              {type.imageUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={type.imageUrl} alt={`${type.name} — foto hunian (demo)`} className="aspect-[4/3] w-full object-cover" />
-              ) : (
-                <div className="grid aspect-[4/3] place-items-center text-muted">Foto belum tersedia</div>
-              )}
-            </div>
-            {type.images.length > 1 ? (
-              <div className="mt-3 grid grid-cols-3 gap-2">
-                {type.images.slice(1, 4).map((img) => (
-                  <div key={img.id} className="overflow-hidden rounded-[var(--radius-sm)] border border-border bg-surface-2">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={img.url} alt={img.alt ?? type.name} loading="lazy" className="aspect-square w-full object-cover" />
-                  </div>
-                ))}
-              </div>
-            ) : null}
+            {/* Photo gallery (real photos, NOT a floor plan) with lightbox. */}
+            <Gallery images={galleryImages} />
 
             {/* Floor plan — shown only when a real one exists; otherwise an honest, labelled placeholder. */}
             <div className="mt-4 rounded-[var(--radius-lg)] border border-border bg-surface p-4">
@@ -97,10 +87,52 @@ export default async function HouseTypeDetailPage({ params }: { params: Promise<
 
             {type.description ? <p className="mt-5 text-sm leading-relaxed text-muted">{type.description}</p> : null}
 
-            <div className="mt-6"><HouseTypeActions houseTypeId={type.id} initialFav={fav} isLoggedIn={isLoggedIn} /></div>
+            {/* Primary CTAs: book a visit + favourite/compare */}
+            <div className="mt-6 flex flex-wrap items-center gap-2">
+              <Link href="/book" className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground shadow-[var(--shadow-soft)] transition hover:opacity-90">
+                <CalendarDays className="h-4 w-4" aria-hidden /> Book a Visit
+              </Link>
+              <HouseTypeActions houseTypeId={type.id} initialFav={fav} isLoggedIn={isLoggedIn} />
+            </div>
             <p className="mt-2 text-xs text-muted">{t("priceNote")}</p>
+
+            {/* Inquiry form — stores a real, consent-captured lead server-side. */}
+            <div className="mt-7 rounded-[var(--radius-lg)] border border-border bg-surface p-5 shadow-[var(--shadow-soft)]">
+              <h2 className="font-display text-lg font-semibold text-fg">Minta Informasi</h2>
+              <p className="mb-4 mt-1 text-sm text-muted">Tertarik dengan tipe ini? Tim kami akan menghubungi Anda. (Data ilustrasi/demo.)</p>
+              <LeadForm clusterId={type.clusterId} houseTypeId={type.id} />
+            </div>
           </div>
         </div>
+
+        {/* Related properties (same cluster) */}
+        {related.length > 0 ? (
+          <section className="mt-16">
+            <div className="flex items-end justify-between">
+              <h2 className="font-display text-2xl font-semibold text-fg">Tipe lain di {type.clusterName}</h2>
+              <Link href={`/clusters/${type.clusterSlug}`} className="link-line inline-flex items-center gap-1.5 text-sm font-medium text-accent-text">
+                Lihat cluster <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
+            </div>
+            <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {related.map((r) => (
+                <Link key={r.id} href={`/types/${r.slug}`} className="lift group overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface shadow-[var(--shadow-soft)] hover:border-accent/40">
+                  <div className="relative aspect-[3/2] overflow-hidden bg-surface-2">
+                    {r.imageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={r.imageUrl} alt={r.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.05]" />
+                    ) : null}
+                  </div>
+                  <div className="p-4">
+                    <h3 className="font-display text-lg font-semibold text-fg">{r.name}</h3>
+                    <p className="mt-1 text-xs text-muted">{r.bedrooms} KT · {r.bathrooms} KM · LT {r.landAreaM2}m²</p>
+                    <p className="mt-2 font-display text-base font-semibold text-accent-text tabular-nums">{formatIDR(r.priceFromIdr)}</p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        ) : null}
       </main>
       <SiteFooter />
     </>

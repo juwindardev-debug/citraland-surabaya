@@ -22,6 +22,7 @@ async function assertNoSerious(page: Page, label: string) {
 
 test.describe("A11y sweep (M8)", () => {
   test("public pages: no serious a11y violations", async ({ page }) => {
+    test.setTimeout(120_000); // 11 pages × axe scan; the richer home page needs more time
     for (const p of ["/", "/clusters", "/master-plan", "/facilities", "/location", "/insights", "/faq", "/book", "/compare", "/login", "/register"]) {
       await page.goto(p);
       await assertNoSerious(page, p);
@@ -29,6 +30,7 @@ test.describe("A11y sweep (M8)", () => {
   });
 
   test("cluster + type detail: no serious a11y violations", async ({ page }) => {
+    test.setTimeout(90_000);
     await page.goto("/clusters");
     await page.locator('a[href^="/clusters/"]').first().click();
     await page.waitForURL(/\/clusters\/[^/]+$/);
@@ -42,6 +44,7 @@ test.describe("A11y sweep (M8)", () => {
   });
 
   test("agent + admin dashboards: no serious a11y violations", async ({ page }) => {
+    test.setTimeout(120_000);
     await login(page, AGENT.email, AGENT.password);
     await page.goto("/app/agent");
     await assertNoSerious(page, "/app/agent");

@@ -6,8 +6,9 @@ import { getClusterBySlug } from "@/lib/services/catalog";
 import { getSession } from "@/lib/auth/session";
 import { isClusterFavorited } from "@/lib/services/favorites";
 import { formatIDR } from "@/lib/domain/money";
+import { Gallery } from "@/components/ui/gallery";
+import { LeadForm } from "@/components/site/lead-form";
 import { ClusterFavoriteButton } from "./cluster-favorite-button";
-import { LeadForm } from "./lead-form";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -19,6 +20,7 @@ export default async function ClusterDetailPage({ params }: { params: Promise<{ 
   const { slug } = await params;
   const t = await getTranslations("cluster");
   const tc = await getTranslations("common");
+  const tcl = await getTranslations("clusters");
   const cluster = await getClusterBySlug(slug);
   if (!cluster) notFound();
 
@@ -26,6 +28,7 @@ export default async function ClusterDetailPage({ params }: { params: Promise<{ 
   const isLoggedIn = !!session?.user;
   const favorited = isLoggedIn ? await isClusterFavorited(session!.user.id, cluster.id) : false;
   const STATUS: Record<string, string> = { available: "border-success/30 bg-success/10 text-success", coming_soon: "border-warning/30 bg-warning/10 text-warning", sold_out: "border-danger/30 bg-danger/10 text-danger" };
+  const STATUS_LABEL: Record<string, string> = { available: tcl("statusAvailable"), coming_soon: tcl("statusComingSoon"), sold_out: tcl("statusSoldOut") };
 
   return (
     <>
@@ -44,7 +47,7 @@ export default async function ClusterDetailPage({ params }: { params: Promise<{ 
               <span aria-hidden>/</span>
               <span className="text-white">{cluster.name}</span>
             </nav>
-            <span className={`inline-block rounded-full border px-3 py-1 text-xs font-medium backdrop-blur-sm ${STATUS[cluster.status] ?? STATUS.available}`}>{cluster.status}</span>
+            <span className={`inline-block rounded-full border px-3 py-1 text-xs font-medium backdrop-blur-sm ${STATUS[cluster.status] ?? STATUS.available}`}>{STATUS_LABEL[cluster.status] ?? cluster.status}</span>
             <h1 className="mt-3 font-display text-4xl font-semibold leading-tight tracking-tight text-white sm:text-6xl">{cluster.name}</h1>
             {cluster.tagline ? <p className="mt-2 max-w-xl text-lg text-white/85">{cluster.tagline}</p> : null}
           </div>
@@ -60,7 +63,14 @@ export default async function ClusterDetailPage({ params }: { params: Promise<{ 
                 </div>
                 <ClusterFavoriteButton clusterId={cluster.id} initial={favorited} isLoggedIn={isLoggedIn} />
               </div>
-              {cluster.description ? <p className="mt-5 max-w-2xl leading-relaxed text-muted">{cluster.description}</p> : null}
+
+              {cluster.gallery.length > 0 ? (
+                <div className="mt-7">
+                  <Gallery images={cluster.gallery} />
+                </div>
+              ) : null}
+
+              {cluster.description ? <p className="mt-6 max-w-2xl leading-relaxed text-muted">{cluster.description}</p> : null}
 
               <div className="mt-12 flex items-end justify-between">
                 <h2 className="font-display text-2xl font-semibold text-fg">{t("typesTitle")}</h2>

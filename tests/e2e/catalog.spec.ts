@@ -46,14 +46,16 @@ test.describe("Catalog (M2)", () => {
     }
   });
 
-  // U0: property detail must separate the house photo from the floor plan and be honest
-  // about missing plans (never pass a photo off as a floor plan).
-  test("property detail shows a house photo and a labelled floor-plan section", async ({ page }) => {
+  // U0/U2: property detail separates photos from floor plan, and offers inquiry + booking CTAs.
+  test("property detail shows gallery, floor-plan section, and inquiry/booking CTAs", async ({ page }) => {
     await page.goto("/types/taman-45");
     await expect(page.getByRole("heading", { level: 1, name: /Taman 45/i })).toBeVisible();
     await expect(page.getByRole("heading", { name: /Denah lantai/i })).toBeVisible();
-    // a primary house photo is rendered (demo label mentions "foto hunian")
-    await expect(page.getByAltText(/foto hunian/i).first()).toBeVisible();
+    // photo gallery opens a lightbox
+    await expect(page.getByRole("button", { name: /Perbesar foto/i })).toBeVisible();
+    // inquiry + booking CTAs present
+    await expect(page.getByRole("heading", { name: /Minta Informasi/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Book a Visit/i }).first()).toBeVisible();
   });
 
   test("public catalog pages have no serious a11y violations", async ({ page }) => {

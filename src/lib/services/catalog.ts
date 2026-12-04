@@ -1,7 +1,7 @@
 /**
  * Public catalog read service (server-only). No mutations here.
  */
-import { and, asc, desc, eq, ilike, inArray, lte, gte, sql } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, inArray, lte, gte, ne, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { qref } from "@/lib/db/sql-helpers";
 import { clusters, houseTypes, houseTypeImages, facilities, clusterFacilities } from "@/lib/db/schema";
@@ -98,6 +98,7 @@ export interface HouseTypeCard {
   id: string;
   slug: string;
   name: string;
+  clusterId: string;
   clusterSlug: string;
   clusterName: string;
   bedrooms: number;
@@ -123,6 +124,7 @@ export interface ClusterDetail {
   mapY: number | null;
   types: HouseTypeCard[];
   nearbyFacilities: { id: string; name: string; category: string; icon: string | null; distanceNote: string | null }[];
+  gallery: { id: string; url: string; alt: string | null }[];
 }
 
 /** Map houseTypeId → its primary (lowest-position) gallery image URL. */
@@ -189,6 +191,7 @@ export async function getClusterBySlug(slug: string): Promise<ClusterDetail | nu
       id: t.id,
       slug: t.slug,
       name: t.name,
+      clusterId: c.id,
       clusterSlug: c.slug,
       clusterName: c.name,
       bedrooms: t.bedrooms,
@@ -200,6 +203,13 @@ export async function getClusterBySlug(slug: string): Promise<ClusterDetail | nu
       imageUrl: imgMap.get(t.id) ?? null,
     })),
     nearbyFacilities: nearby,
+    // Cluster gallery — hero + one representative photo per house type (all illustrative/demo).
+    gallery: [
+      ...(c.heroImageUrl ? [{ id: "hero", url: c.heroImageUrl, alt: `${c.name} (demo)` }] : []),
+      ...types
+        .filter((t) => imgMap.has(t.id))
+        .map((t) => ({ id: t.id, url: imgMap.get(t.id)!, alt: `${t.name} (demo)` })),
+    ],
   };
 }
 
@@ -224,6 +234,7 @@ export async function getHouseTypeBySlug(slug: string): Promise<HouseTypeDetail 
       floors: houseTypes.floors,
       priceFromIdr: houseTypes.priceFromIdr,
       floorPlanUrl: houseTypes.floorPlanUrl,
+      clusterId: clusters.id,
       clusterSlug: clusters.slug,
       clusterName: clusters.name,
     })
@@ -261,6 +272,7 @@ export async function getHouseTypesByIds(ids: string[]): Promise<HouseTypeCard[]
       floors: houseTypes.floors,
       priceFromIdr: houseTypes.priceFromIdr,
       floorPlanUrl: houseTypes.floorPlanUrl,
+      clusterId: clusters.id,
       clusterSlug: clusters.slug,
       clusterName: clusters.name,
     })
@@ -275,4 +287,30 @@ export async function getHouseTypesByIds(ids: string[]): Promise<HouseTypeCard[]
     .filter((r): r is (typeof rows)[number] => !!r);
   const imgMap = await primaryImageMap(ordered.map((t) => t.id));
   return ordered.map((t) => ({ ...t, imageUrl: imgMap.get(t.id) ?? null }));
+}
+
+/** Other active house types in the same cluster (excludes the current one). */
+export async function getRelatedHouseTypes(clusterId: string, excludeTypeId: string, limit = 3): Promise<HouseTypeCard[]> {
+  const rows = await db
+    .select({
+      id: houseTypes.id,
+      slug: houseTypes.slug,
+      name: houseTypes.name,
+      bedrooms: houseTypes.bedrooms,
+      bathrooms: houseTypes.bathrooms,
+      landAreaM2: houseTypes.landAreaM2,
+      buildAreaM2: houseTypes.buildAreaM2,
+      floors: houseTypes.floors,
+      priceFromIdr: houseTypes.priceFromIdr,
+      clusterId: clusters.id,
+      clusterSlug: clusters.slug,
+      clusterName: clusters.name,
+    })
+    .from(houseTypes)
+    .innerJoin(clusters, eq(clusters.id, houseTypes.clusterId))
+    .where(and(eq(houseTypes.clusterId, clusterId), eq(houseTypes.isActive, true), ne(houseTypes.id, excludeTypeId)))
+    .orderBy(asc(houseTypes.priceFromIdr))
+    .limit(limit);
+  const imgMap = await primaryImageMap(rows.map((t) => t.id));
+  return rows.map((t) => ({ ...t, imageUrl: imgMap.get(t.id) ?? null }));
 }
