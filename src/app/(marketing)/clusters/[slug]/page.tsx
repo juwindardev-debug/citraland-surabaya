@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { SiteHeader, SiteFooter } from "@/components/site/site-header";
@@ -36,8 +37,7 @@ export default async function ClusterDetailPage({ params }: { params: Promise<{ 
       <main>
         <div className="relative h-[420px] w-full overflow-hidden bg-surface-2 md:h-[540px]">
           {cluster.heroImageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={cluster.heroImageUrl} alt={cluster.name} className="h-full w-full object-cover" />
+            <Image src={cluster.heroImageUrl} alt={cluster.name} fill priority sizes="100vw" className="object-cover" />
           ) : null}
           <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/10" />
           <div className="grain absolute inset-0" aria-hidden />
@@ -84,8 +84,7 @@ export default async function ClusterDetailPage({ params }: { params: Promise<{ 
                     <Link key={ty.id} href={`/types/${ty.slug}`} className="lift group overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface shadow-[var(--shadow-soft)] hover:border-accent/40">
                       <div className="relative aspect-[3/2] overflow-hidden bg-surface-2">
                         {ty.imageUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={ty.imageUrl} alt={ty.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.05]" />
+                          <Image src={ty.imageUrl} alt={ty.name} fill sizes="(max-width:640px) 100vw, 50vw" className="object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.05]" />
                         ) : null}
                       </div>
                       <div className="p-5">

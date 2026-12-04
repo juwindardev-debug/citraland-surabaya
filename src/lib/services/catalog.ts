@@ -302,9 +302,17 @@ async function facilityCountByCluster(clusterIds: string[]): Promise<Map<string,
   return new Map(rows.map((r) => [r.clusterId, Number(r.count)]));
 }
 
+/** All active, published house-type slugs (for the sitemap). */
+export async function listAllHouseTypeSlugs(): Promise<{ slug: string }[]> {
+  return db
+    .select({ slug: houseTypes.slug })
+    .from(houseTypes)
+    .innerJoin(clusters, eq(clusters.id, houseTypes.clusterId))
+    .where(and(eq(houseTypes.isActive, true), eq(clusters.isPublished, true)));
+}
+
 /** Other active house types in the same cluster (excludes the current one). */
-export async function getRelatedHouseTypes(clusterId: string, excludeTypeId: string, limit = 3): Promise<HouseTypeCard[]> {
-  const rows = await db
+export async function getRelatedHouseTypes(clusterId: string, excludeTypeId: string, limit = 3): Promise<HouseTypeCard[]> {  const rows = await db
     .select({
       id: houseTypes.id,
       slug: houseTypes.slug,

@@ -1,4 +1,5 @@
 ﻿import Link from "next/link";
+import Image from "next/image";
 import { getTranslations, getLocale } from "next-intl/server";
 import { ArrowRight, ArrowUpRight, ShieldCheck, Trees, Waves, Wifi } from "lucide-react";
 import { SiteHeader, SiteFooter } from "@/components/site/site-header";
@@ -67,8 +68,7 @@ export default async function HomePage() {
         {/* Hero */}
         <section className="relative min-h-[92vh] overflow-hidden">
           <div className="absolute inset-0" data-parallax="0.15">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={HERO_IMG} alt="" aria-hidden className="animate-kenburns h-full w-full object-cover" />
+            <Image src={HERO_IMG} alt="" aria-hidden fill priority sizes="100vw" className="animate-kenburns object-cover" />
           </div>
           <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/25" />
           <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-black/55 via-transparent to-transparent" />
@@ -169,8 +169,7 @@ export default async function HomePage() {
                   <Link href={`/clusters/${c.slug}`} className="lift group block overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface shadow-[var(--shadow-soft)] hover:border-accent/40">
                     <div className="relative aspect-[4/3] overflow-hidden bg-surface-2">
                       {c.heroImageUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={c.heroImageUrl} alt={c.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.06]" />
+                        <Image src={c.heroImageUrl} alt={c.name} fill sizes="(max-width:640px) 100vw, (max-width:1024px) 50vw, 33vw" className="object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.06]" />
                       ) : null}
                       <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
                       <span className={`absolute left-3 top-3 rounded-full border px-2.5 py-1 text-[11px] font-medium backdrop-blur-sm ${STATUS_STYLES[c.status] ?? STATUS_STYLES.available}`}>
@@ -200,8 +199,7 @@ export default async function HomePage() {
           <Reveal>
             <div className="grid items-stretch gap-0 overflow-hidden rounded-[var(--radius-2xl)] border border-border bg-surface shadow-[var(--shadow-soft)] lg:grid-cols-2">
               <div className="relative min-h-[260px] overflow-hidden">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={MASTERPLAN_IMG} alt="" aria-hidden className="h-full w-full object-cover" />
+                <Image src={MASTERPLAN_IMG} alt="" aria-hidden fill sizes="(max-width:1024px) 100vw, 50vw" className="object-cover" />
                 <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-black/20 to-transparent" />
               </div>
               <div className="flex flex-col justify-center p-8 md:p-12">
@@ -238,13 +236,7 @@ export default async function HomePage() {
                       className="group relative flex h-full min-h-[220px] flex-col justify-end overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface-2 shadow-[var(--shadow-soft)]"
                     >
                       {f.imageUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={f.imageUrl}
-                          alt={f.name}
-                          loading="lazy"
-                          className="absolute inset-0 h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.06]"
-                        />
+                        <Image src={f.imageUrl} alt={f.name} fill sizes="(max-width:640px) 100vw, (max-width:1024px) 50vw, 33vw" className="object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.06]" />
                       ) : (
                         <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-primary/20 via-accent/10 to-surface-2" />
                       )}
@@ -379,8 +371,7 @@ function PillarFeature({ pillar, desc, imgUrl }: { pillar: Pillar; desc: string;
   const Icon = pillar.icon;
   return (
     <article className="relative flex h-full min-h-[300px] flex-col justify-between overflow-hidden rounded-[var(--radius-2xl)] border border-border bg-surface-2 shadow-[var(--shadow-soft)]">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={imgUrl} alt="" aria-hidden loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+      <Image src={imgUrl} alt="" aria-hidden fill sizes="(max-width:1024px) 100vw, 50vw" className="object-cover" />
       <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/10" />
       <div className="relative p-6">
         <span className="grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white ring-1 ring-white/25 backdrop-blur-sm">
@@ -400,8 +391,7 @@ function PillarTall({ pillar, desc, imgUrl }: { pillar: Pillar; desc: string; im
   const Icon = pillar.icon;
   return (
     <article className="relative flex h-full min-h-[300px] flex-col justify-end overflow-hidden rounded-[var(--radius-2xl)] border border-border bg-surface-2 shadow-[var(--shadow-soft)]">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={imgUrl} alt="" aria-hidden loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+      <Image src={imgUrl} alt="" aria-hidden fill sizes="(max-width:1024px) 100vw, 50vw" className="object-cover" />
       <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
       <div className="relative p-6">
         <span className="grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white ring-1 ring-white/25 backdrop-blur-sm">
@@ -427,8 +417,7 @@ function PillarText({ pillar, desc, imgUrl }: { pillar: Pillar; desc: string; im
         <p className="mt-2 text-sm leading-relaxed text-muted">{desc}</p>
       </div>
       <div className="relative mt-auto h-32 overflow-hidden bg-surface-2">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={imgUrl} alt="" aria-hidden loading="lazy" className="h-full w-full object-cover" />
+        <Image src={imgUrl} alt="" aria-hidden fill sizes="(max-width:1024px) 100vw, 33vw" className="object-cover" />
         <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent" />
       </div>
     </article>
