@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -69,8 +70,7 @@ export function FacilityExplorer({ items, allLabel = "Semua" }: { items: Facilit
           >
             <div className="relative aspect-[16/10] overflow-hidden bg-surface-2">
               {f.imageUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={f.imageUrl} alt={f.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.06]" />
+                <Image src={f.imageUrl} alt={f.name} fill sizes="(max-width:640px) 100vw, (max-width:1024px) 50vw, 33vw" className="object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.06]" />
               ) : null}
               <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
               <span className="absolute left-3 top-3 rounded-full border border-white/25 bg-black/30 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-sm">
