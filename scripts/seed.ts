@@ -96,17 +96,47 @@ async function main() {
     ["Hiburan", "entertainment", "1516450360452-9312f5e86fc7", "Ruang hiburan & gathering untuk momen kebersamaan."],
   ] as const;
   const fac = (id: string, w = 1200) => `https://images.unsplash.com/photo-${id}?w=${w}&q=75&auto=format&fit=crop`;
+  // Masterplan positions (0-100 %, illustrative) + gallery interiors per facility.
+  const facLayout: Record<string, { x: number; y: number; g: string[] }> = {
+    health: { x: 18, y: 24, g: ["1519494026892-80bbd2d6fd0d", "1516549655169-df83a0774514"] },
+    education: { x: 30, y: 16, g: ["1580582932707-520aed937b7b", "1503676260728-1c00da094a0b"] },
+    cleanliness: { x: 12, y: 44, g: ["1532996122724-e3c354a0b15b"] },
+    security: { x: 50, y: 8, g: ["1558002038-1055907df827"] },
+    worship: { x: 68, y: 20, g: ["1542816339-4c1d4e6f6d1e", "1519817650390-64a93db51149"] },
+    market: { x: 42, y: 38, g: ["1542838132-92c53300491e", "1578916171728-46686eac8d58"] },
+    recreation: { x: 60, y: 46, g: ["1501785888041-af3ef285b470", "1571902943202-507ec2618e8f"] },
+    banking: { x: 76, y: 34, g: ["1507003211169-0a1dd7228f2d"] },
+    community: { x: 34, y: 60, g: ["1529156069898-49953e39b3ac", "1497366216548-37526070297c"] },
+    retail: { x: 84, y: 50, g: ["1441986300917-64674bd600d8", "1567401893414-76b7b1e5a7a5"] },
+    showroom: { x: 88, y: 66, g: ["1568605117036-5fe5e7bab0b7"] },
+    culinary: { x: 52, y: 72, g: ["1517248135467-4c7edcad34c4", "1414235077428-338989a2e8c0"] },
+    sports: { x: 24, y: 78, g: ["1461896836934-ffe607ba8211", "1574680096145-d05b474e2155"] },
+    water: { x: 10, y: 66, g: ["1544478481567-3f4d1b6b7e36"] },
+    clubhouse: { x: 48, y: 54, g: ["1600585154340-be6161a56a0c", "1600607687939-ce8a6c25118c", "1616486338812-3dadae4b4ace"] },
+    entertainment: { x: 70, y: 62, g: ["1516450360452-9312f5e86fc7", "1492684223066-81342ee5ff30"] },
+  };
   const facilityRows = await db
     .insert(facilities)
     .values(
-      facilitySeed.map(([name, slug, img, description]) => ({
-        name,
-        slug,
-        category: name,
-        description,
-        icon: slug,
-        imageUrl: fac(img),
-      })),
+      facilitySeed.map(([name, slug, img, description]) => {
+        const layout = facLayout[slug];
+        return {
+          name,
+          slug,
+          category: name,
+          description,
+          icon: slug,
+          imageUrl: fac(img),
+          highlights: [
+            "Akses mudah dari seluruh cluster",
+            "Dikelola untuk kenyamanan penghuni",
+            "Terintegrasi dengan tata kawasan",
+          ],
+          gallery: layout ? layout.g.map((g) => ({ url: fac(g), alt: `${name} (demo)` })) : [],
+          mapX: layout ? String(layout.x) : null,
+          mapY: layout ? String(layout.y) : null,
+        };
+      }),
     )
     .returning();
 

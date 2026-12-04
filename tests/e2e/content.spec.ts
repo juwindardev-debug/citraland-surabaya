@@ -12,6 +12,19 @@ test.describe("Content (M3): facilities, location, insights, faq", () => {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });
 
+  // U4: category filtering + rich detail (highlights, gallery/lightbox)
+  test("facilities filters by category and detail is rich", async ({ page }) => {
+    await page.goto("/facilities");
+    await page.getByRole("button", { name: "Club House" }).click();
+    await expect(page.locator('a[href^="/facilities/"]')).toHaveCount(1);
+    await page.locator('a[href="/facilities/clubhouse"]').click();
+    await page.waitForURL(/\/facilities\/clubhouse$/);
+    await expect(page.getByRole("heading", { level: 1, name: /Club House/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Sorotan/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Galeri/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Perbesar foto/i })).toBeVisible();
+  });
+
   test("location page shows travel times", async ({ page }) => {
     await page.goto("/location");
     await expect(page.getByRole("heading", { name: /^Lokasi & Konektivitas$/ })).toBeVisible();
