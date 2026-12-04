@@ -10,6 +10,18 @@ test.describe("Premium landing (M6)", () => {
     await expect(page.getByRole("link", { name: /Book a Visit/i }).first()).toBeVisible();
   });
 
+  test("pillars are varied (image-led) and facilities show imagery", async ({ page }) => {
+    await page.goto("/");
+    // all four pillar headings render (Green/Clean/Modern/Connected)
+    for (const name of ["Green", "Clean", "Modern", "Connected"]) {
+      await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
+    }
+    // stats carry an explicit demo label (honest data)
+    await expect(page.getByText(/ilustrasi\/demo/i).first()).toBeVisible();
+    // facilities section renders image-backed cards linking to facility detail
+    await expect(page.locator('a[href^="/facilities/"] img').first()).toBeVisible();
+  });
+
   test("count-up stats eventually show non-zero values", async ({ page }) => {
     await page.goto("/");
     // scroll stats into view to trigger the count-up

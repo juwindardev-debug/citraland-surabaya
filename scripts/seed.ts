@@ -76,23 +76,36 @@ async function main() {
     .returning();
 
   /* ------------------------------ facilities ---------------------------- */
+  // [name, slug, imageId, description]  (all imagery/description = illustrative/demo)
   const facilitySeed = [
-    ["Kesehatan", "health"], ["Pendidikan", "education"], ["Kebersihan", "cleanliness"],
-    ["Keamanan", "security"], ["Tempat Ibadah", "worship"], ["Fresh Market", "market"],
-    ["Rekreasi", "recreation"], ["Perbankan", "banking"], ["Komunitas", "community"],
-    ["Retail", "retail"], ["Showroom Mobil", "showroom"], ["Kuliner", "culinary"],
-    ["Sports", "sports"], ["Water Treatment Plant", "water"], ["Club House", "clubhouse"],
-    ["Hiburan", "entertainment"],
+    ["Kesehatan", "health", "1519494026892-80bbd2d6fd0d", "Klinik & layanan kesehatan kawasan untuk kebutuhan keluarga."],
+    ["Pendidikan", "education", "1580582932707-520aed937b7b", "Dekat sekolah & ruang belajar untuk generasi penerus."],
+    ["Kebersihan", "cleanliness", "1532996122724-e3c354a0b15b", "Pengelolaan sampah & kebersihan terjadwal di seluruh kawasan."],
+    ["Keamanan", "security", "1558002038-1055907df827", "Keamanan 24 jam dengan akses terkontrol & patroli."],
+    ["Tempat Ibadah", "worship", "1542816339-4c1d4e6f6d1e", "Ruang ibadah yang tenang & inklusif bagi penghuni."],
+    ["Fresh Market", "market", "1542838132-92c53300491e", "Pasar segar harian untuk kebutuhan rumah tangga."],
+    ["Rekreasi", "recreation", "1501785888041-af3ef285b470", "Ruang rekreasi & taman bermain untuk seluruh usia."],
+    ["Perbankan", "banking", "1507003211169-0a1dd7228f2d", "Akses layanan perbankan & ATM di dalam kawasan."],
+    ["Komunitas", "community", "1529156069898-49953e39b3ac", "Ruang komunitas untuk berkumpul, belajar, dan berkreasi."],
+    ["Retail", "retail", "1441986300917-64674bd600d8", "Tenant retail & kebutuhan harian dalam jangkauan jalan kaki."],
+    ["Showroom Mobil", "showroom", "1568605117036-5fe5e7bab0b7", "Showroom otomotif untuk kenyamanan penghuni."],
+    ["Kuliner", "culinary", "1517248135467-4c7edcad34c4", "Pusat kuliner dengan beragam pilihan santapan."],
+    ["Sports", "sports", "1461896836934-ffe607ba8211", "Fasilitas olahraga: lapangan, jogging track, dan gym."],
+    ["Water Treatment Plant", "water", "1544478481567-3f4d1b6b7e36", "Instalasi pengolahan air untuk kualitas & keberlanjutan."],
+    ["Club House", "clubhouse", "1600585154340-be6161a56a0c", "Club house sebagai jantung sosial & gaya hidup kawasan."],
+    ["Hiburan", "entertainment", "1516450360452-9312f5e86fc7", "Ruang hiburan & gathering untuk momen kebersamaan."],
   ] as const;
+  const fac = (id: string, w = 1200) => `https://images.unsplash.com/photo-${id}?w=${w}&q=75&auto=format&fit=crop`;
   const facilityRows = await db
     .insert(facilities)
     .values(
-      facilitySeed.map(([name, slug]) => ({
+      facilitySeed.map(([name, slug, img, description]) => ({
         name,
         slug,
         category: name,
-        description: `Fasilitas ${name} (data ilustrasi/demo).`,
+        description,
         icon: slug,
+        imageUrl: fac(img),
       })),
     )
     .returning();
