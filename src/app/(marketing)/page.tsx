@@ -66,8 +66,8 @@ export default async function HomePage() {
       <SiteHeader />
       <main>
         {/* Hero */}
-        <section className="relative min-h-[92vh] overflow-hidden">
-          <div className="absolute inset-0" data-parallax="0.15">
+        <section className="relative min-h-[92vh]">
+          <div className="absolute inset-0 overflow-hidden" data-parallax="0.15">
             <Image src={HERO_IMG} alt="" aria-hidden fill priority sizes="100vw" className="animate-kenburns object-cover" />
           </div>
           <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/25" />
