@@ -77,3 +77,39 @@ export function formatSlotWib(startsAt: Date, endsAt: Date): string {
 export function isUpcoming(startsAt: Date, now = new Date()): boolean {
   return startsAt.getTime() > now.getTime();
 }
+
+/* ------------------------------ visit status ------------------------------ */
+export const VISIT_STATUS_LABELS: Record<string, string> = {
+  pending: "Menunggu",
+  scheduled: "Terjadwal",
+  confirmed: "Terkonfirmasi",
+  rescheduled: "Dijadwalkan ulang",
+  completed: "Selesai",
+  cancelled: "Dibatalkan",
+};
+
+/**
+ * Display label for a visit. A still-active visit that has been moved is shown as
+ * "Dijadwalkan ulang" (Rescheduled) via the rescheduledAt marker — keeping the stored
+ * status truthful while satisfying the full status vocabulary.
+ */
+export function visitStatusLabel(status: string, rescheduledAt?: Date | null): string {
+  if (status === "scheduled" && rescheduledAt) return VISIT_STATUS_LABELS.rescheduled;
+  return VISIT_STATUS_LABELS[status] ?? status;
+}
+
+/** True if a visit is currently active (can be cancelled/rescheduled). */
+export function isActiveVisitStatus(status: string): boolean {
+  return status === "scheduled" || status === "confirmed";
+}
+
+/* ------------------------------ Jakarta dates ----------------------------- */
+/** YYYY-MM-DD key in Asia/Jakarta (for grouping slots by day). */
+export function jakartaDateKey(d: Date): string {
+  return new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: "Asia/Jakarta" }).format(d);
+}
+
+/** Long, human label for a Jakarta day, e.g. "Sabtu, 6 Desember". */
+export function formatJakartaDateLabel(d: Date): string {
+  return new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Jakarta" }).format(d);
+}

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { requireUser } from "@/lib/auth/session";
 import { listCustomerVisits } from "@/lib/services/booking";
-import { formatSlotWib } from "@/lib/domain/lead";
+import { formatSlotWib, visitStatusLabel, isActiveVisitStatus } from "@/lib/domain/lead";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
 import { CancelVisitButton } from "./cancel-visit-button";
@@ -35,13 +35,13 @@ export default async function AccountVisitsPage() {
       ) : (
         <div className="space-y-3">
           {visits.map((v) => {
-            const active = v.status === "scheduled" || v.status === "confirmed";
+            const active = isActiveVisitStatus(v.status);
             return (
               <Card key={v.visitId} className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-sm text-fg">{v.leadCode}</span>
-                    <span className={`rounded-full border px-2 py-0.5 text-xs ${STATUS_CLS[v.status] ?? ""}`}>{v.status}</span>
+                    <span className={`rounded-full border px-2 py-0.5 text-xs ${STATUS_CLS[v.status] ?? ""}`}>{visitStatusLabel(v.status, v.rescheduledAt)}</span>
                   </div>
                   <p className="mt-1 text-sm text-muted">{v.startsAt ? formatSlotWib(new Date(v.startsAt), new Date(v.endsAt)) : "—"}</p>
                 </div>

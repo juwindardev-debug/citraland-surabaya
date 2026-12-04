@@ -290,11 +290,12 @@ export const visits = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
     cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
     completedAt: timestamp("completed_at", { withTimezone: true }),
+    rescheduledAt: timestamp("rescheduled_at", { withTimezone: true }),
   },
   (t) => [
     index("visits_lead_idx").on(t.leadId),
     index("visits_slot_idx").on(t.slotId),
-    // One ACTIVE visit per lead; history (cancelled/completed) is preserved. (ADR-0003)
+    // One ACTIVE visit per lead; history (cancelled) is preserved. (ADR-0003)
     uniqueIndex("visits_one_active_per_lead")
       .on(t.leadId)
       .where(sql`${t.status} in ('scheduled','confirmed')`),

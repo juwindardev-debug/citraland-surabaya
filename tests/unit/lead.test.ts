@@ -7,6 +7,8 @@ import {
   hashPayload,
   formatSlotWib,
   isUpcoming,
+  visitStatusLabel,
+  isActiveVisitStatus,
 } from "@/lib/domain/lead";
 
 describe("lead status transitions", () => {
@@ -46,5 +48,20 @@ describe("slot formatting (Asia/Jakarta)", () => {
   it("isUpcoming compares to now", () => {
     expect(isUpcoming(new Date(Date.now() + 3600_000))).toBe(true);
     expect(isUpcoming(new Date(Date.now() - 3600_000))).toBe(false);
+  });
+});
+
+describe("visit status labels", () => {
+  it("labels scheduled as Terjadwal, rescheduled when moved", () => {
+    expect(visitStatusLabel("scheduled")).toBe("Terjadwal");
+    expect(visitStatusLabel("scheduled", new Date())).toBe("Dijadwalkan ulang");
+    expect(visitStatusLabel("confirmed")).toBe("Terkonfirmasi");
+    expect(visitStatusLabel("cancelled")).toBe("Dibatalkan");
+    expect(visitStatusLabel("completed")).toBe("Selesai");
+  });
+  it("active status helper", () => {
+    expect(isActiveVisitStatus("scheduled")).toBe(true);
+    expect(isActiveVisitStatus("confirmed")).toBe(true);
+    expect(isActiveVisitStatus("cancelled")).toBe(false);
   });
 });

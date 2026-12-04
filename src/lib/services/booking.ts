@@ -202,6 +202,7 @@ export interface VisitView {
   startsAt: string;
   endsAt: string;
   locationNote: string | null;
+  rescheduledAt: Date | null;
 }
 
 /** Cancel a visit (releases capacity exactly once). Scoped by leadId for ownership. */
@@ -240,7 +241,7 @@ export async function rescheduleVisit(visitId: string, leadId: string, newSlotId
       .set({ bookedCount: sql`${visitSlots.bookedCount} - 1` })
       .where(and(eq(visitSlots.id, v.slotId), sql`${visitSlots.bookedCount} > 0`));
 
-    await tx.update(visits).set({ slotId: newSlotId, updatedAt: new Date() }).where(eq(visits.id, visitId));
+    await tx.update(visits).set({ slotId: newSlotId, rescheduledAt: new Date(), updatedAt: new Date() }).where(eq(visits.id, visitId));
   });
 }
 
@@ -258,6 +259,7 @@ export async function getVisitByGuestToken(plaintext: string): Promise<VisitView
       startsAt: visitSlots.startsAt,
       endsAt: visitSlots.endsAt,
       locationNote: visitSlots.locationNote,
+      rescheduledAt: visits.rescheduledAt,
     })
     .from(visits)
     .innerJoin(visitSlots, eq(visitSlots.id, visits.slotId))
@@ -274,6 +276,7 @@ export async function getVisitByGuestToken(plaintext: string): Promise<VisitView
     startsAt: v?.startsAt ? v.startsAt.toISOString() : "",
     endsAt: v?.endsAt ? v.endsAt.toISOString() : "",
     locationNote: v?.locationNote ?? null,
+    rescheduledAt: v?.rescheduledAt ?? null,
   };
 }
 
@@ -288,6 +291,7 @@ export async function listCustomerVisits(userId: string): Promise<VisitView[]> {
       startsAt: visitSlots.startsAt,
       endsAt: visitSlots.endsAt,
       locationNote: visitSlots.locationNote,
+      rescheduledAt: visits.rescheduledAt,
     })
     .from(leads)
     .innerJoin(visits, eq(visits.leadId, leads.id))
@@ -304,6 +308,7 @@ export async function listCustomerVisits(userId: string): Promise<VisitView[]> {
     startsAt: r.startsAt.toISOString(),
     endsAt: r.endsAt.toISOString(),
     locationNote: r.locationNote,
+    rescheduledAt: r.rescheduledAt,
   }));
 }
 

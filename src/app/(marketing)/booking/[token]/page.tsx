@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteHeader, SiteFooter } from "@/components/site/site-header";
 import { getVisitByGuestToken, listUpcomingSlots } from "@/lib/services/booking";
-import { formatSlotWib } from "@/lib/domain/lead";
+import { formatSlotWib, visitStatusLabel } from "@/lib/domain/lead";
 import { GuestManage } from "./guest-manage";
 
 export const metadata = { title: "Kelola Kunjungan", robots: { index: false, follow: false } };
@@ -25,7 +25,7 @@ export default async function BookingManagePage({ params }: { params: Promise<{ 
 
           <dl className="mt-5 space-y-2 text-sm">
             <div className="flex justify-between"><dt className="text-muted">Jadwal</dt><dd className="text-fg">{view.startsAt ? formatSlotWib(new Date(view.startsAt), new Date(view.endsAt)) : "—"}</dd></div>
-            <div className="flex justify-between"><dt className="text-muted">Status</dt><dd className="text-fg">{view.status}</dd></div>
+            <div className="flex justify-between"><dt className="text-muted">Status</dt><dd className="text-fg">{visitStatusLabel(view.status, view.rescheduledAt)}</dd></div>
             {view.locationNote ? <div className="flex justify-between"><dt className="text-muted">Lokasi</dt><dd className="text-fg">{view.locationNote}</dd></div> : null}
           </dl>
 
