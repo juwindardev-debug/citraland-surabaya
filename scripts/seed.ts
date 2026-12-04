@@ -91,7 +91,7 @@ async function main() {
     ["Showroom Mobil", "showroom", "1568605117036-5fe5e7bab0b7", "Showroom otomotif untuk kenyamanan penghuni."],
     ["Kuliner", "culinary", "1517248135467-4c7edcad34c4", "Pusat kuliner dengan beragam pilihan santapan."],
     ["Sports", "sports", "1461896836934-ffe607ba8211", "Fasilitas olahraga: lapangan, jogging track, dan gym."],
-    ["Water Treatment Plant", "water", "1544478481567-3f4d1b6b7e36", "Instalasi pengolahan air untuk kualitas & keberlanjutan."],
+    ["Water Treatment Plant", "water", "1562774053-701939374585", "Instalasi pengolahan air untuk kualitas & keberlanjutan."],
     ["Club House", "clubhouse", "1600585154340-be6161a56a0c", "Club house sebagai jantung sosial & gaya hidup kawasan."],
     ["Hiburan", "entertainment", "1516450360452-9312f5e86fc7", "Ruang hiburan & gathering untuk momen kebersamaan."],
   ] as const;
@@ -111,7 +111,7 @@ async function main() {
     showroom: { x: 88, y: 66, g: ["1568605117036-5fe5e7bab0b7"] },
     culinary: { x: 52, y: 72, g: ["1517248135467-4c7edcad34c4", "1414235077428-338989a2e8c0"] },
     sports: { x: 24, y: 78, g: ["1461896836934-ffe607ba8211", "1574680096145-d05b474e2155"] },
-    water: { x: 10, y: 66, g: ["1544478481567-3f4d1b6b7e36"] },
+    water: { x: 10, y: 66, g: ["1562774053-701939374585", "1581092160562-40aa08e78837"] },
     clubhouse: { x: 48, y: 54, g: ["1600585154340-be6161a56a0c", "1600607687939-ce8a6c25118c", "1616486338812-3dadae4b4ace"] },
     entertainment: { x: 70, y: 62, g: ["1516450360452-9312f5e86fc7", "1492684223066-81342ee5ff30"] },
   };

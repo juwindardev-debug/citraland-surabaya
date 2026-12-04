@@ -113,8 +113,8 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* spacer for the overhanging stats bar */}
-        <div className="h-24 md:h-28" />
+        {/* spacer for the overhanging stats bar (mobile: card is 2 rows & overhangs ~120px) */}
+        <div className="h-36 md:h-28" />
 
         <Marquee items={MARQUEE} />
 
