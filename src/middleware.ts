@@ -1,9 +1,7 @@
-import NextAuth from "next-auth";
-import { NextResponse } from "next/server";
-import { authConfig } from "@/lib/auth/config";
+import { NextRequest, NextResponse } from "next/server";
+import { getToken } from "next-auth/jwt";
 import { homeForRole, type Role } from "@/lib/auth/permissions";
 
-const { auth } = NextAuth(authConfig);
 const isDev = process.env.NODE_ENV !== "production";
 
 function buildCsp(nonce: string): string {
@@ -35,12 +33,39 @@ function buildCsp(nonce: string): string {
 const PROTECTED_PREFIXES = ["/account", "/app"];
 const AUTH_PAGES = ["/login", "/register"];
 
-export default auth((req) => {
+// Auth.js cookie names: HTTPS deployments use the `__Secure-` prefix, plain HTTP
+// (e.g. localhost) does not. `getToken` derives its decryption salt from the cookie
+// name, so both the name and the salt must match the one used at sign-in.
+const SESSION_COOKIE_NAMES = [
+  { name: "__Secure-authjs.session-token", secureCookie: true },
+  { name: "authjs.session-token", secureCookie: false },
+] as const;
+
+/**
+ * Read the session role WITHOUT mutating cookies. Unlike the `auth()` wrapper,
+ * `getToken` only decodes the incoming JWT; it never re-issues the session cookie.
+ * This is what keeps `signOut()` (which deletes the cookie) from being undone by a
+ * middleware-issued replacement cookie on the very same response.
+ */
+async function readSessionRole(req: NextRequest): Promise<Role | undefined> {
+  const secret = process.env.AUTH_SECRET ?? process.env.NEXTAUTH_SECRET;
+  if (!secret) return undefined;
+  for (const { name, secureCookie } of SESSION_COOKIE_NAMES) {
+    try {
+      const token = await getToken({ req, secret, cookieName: name, salt: name, secureCookie });
+      if (token) return (token.role as Role | undefined) ?? "customer";
+    } catch {
+      // Try the next cookie variant.
+    }
+  }
+  return undefined;
+}
+
+export default async function middleware(req: NextRequest) {
   const { nextUrl } = req;
   const path = nextUrl.pathname;
-  const session = req.auth;
-  const isLoggedIn = !!session?.user;
-  const role = session?.user?.role as Role | undefined;
+  const role = await readSessionRole(req);
+  const isLoggedIn = role !== undefined;
 
   let response: NextResponse | null = null;
 
@@ -73,7 +98,7 @@ export default auth((req) => {
   const out = response ?? NextResponse.next({ request: { headers: requestHeaders } });
   out.headers.set("Content-Security-Policy", csp);
   return out;
-});
+}
 
 export const config = {
   // Pages only (exclude /api so Auth.js owns its cookies — avoids CSRF dup).
