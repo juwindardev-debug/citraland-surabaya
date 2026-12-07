@@ -1,12 +1,24 @@
 /**
  * Public site URL + shared SEO helpers. Used by metadata, sitemap and robots.
- * Falls back to the production URL when env is not set (e.g. at build time).
+ * Falls back to the production URL when no valid HTTP(S) override is configured.
  */
-export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  process.env.AUTH_URL ??
-  "https://citraland-surabaya.netlify.app"
-).replace(/\/$/, "");
+export const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL, process.env.AUTH_URL);
+
+function resolveSiteUrl(...candidates: (string | undefined)[]): string {
+  for (const candidate of candidates) {
+    const value = candidate?.trim();
+    if (!value || !/^https?:\/\//i.test(value)) continue;
+
+    try {
+      const parsed = new URL(value);
+      if (!parsed.username && !parsed.password) return parsed.origin;
+    } catch {
+      continue;
+    }
+  }
+
+  return "https://citraland-surabaya.netlify.app";
+}
 
 export const SITE_NAME = "CitraLand Surabaya";
 

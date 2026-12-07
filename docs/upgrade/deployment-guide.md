@@ -3,7 +3,7 @@
 ## Prerequisites
 - Neon (US-East/Ohio) database; Netlify site importing the GitHub repo; Node 22 / pnpm 9.
 - Env (Netlify "Live app" scope): `DATABASE_URL`, `AUTH_SECRET`, `AUTH_URL` (exact site URL), `BUSINESS_TZ=Asia/Jakarta`.
-- Optional: `NEXT_PUBLIC_SITE_URL` (defaults to AUTH_URL), `NEXT_PUBLIC_ALLOW_INDEX=true` (default: noindex for portfolio).
+- Optional: `NEXT_PUBLIC_SITE_URL` (absolute HTTP(S) URL for SEO). Metadata, sitemap, and robots use the first valid origin from `NEXT_PUBLIC_SITE_URL`, `AUTH_URL`, or the production Netlify site. `NEXT_PUBLIC_ALLOW_INDEX=true` enables indexing (default: noindex for portfolio).
 
 ## Deploy procedure (preview-first — DO NOT overwrite production without approval)
 1. Push the feature branch (already done: `feat/upgrade-u0`).

@@ -6,13 +6,21 @@
  */
 import { z } from "zod";
 
-const schema = z.object({
-  DATABASE_URL: z
+const databaseUrlSchema = z.preprocess(
+  (value) => {
+    if (typeof value !== "string") return value;
+    const trimmed = value.trim().replace(/^DATABASE_URL\s*=\s*/, "");
+    return trimmed.replace(/^(['"])(.*)\1$/, "$2");
+  },
+  z
     .string()
-    .min(1, "DATABASE_URL is required")
-    .refine((v) => v.startsWith("postgres://") || v.startsWith("postgresql://"), {
-      message: "DATABASE_URL must be a postgres connection string",
+    .refine((value) => /^postgres(?:ql)?:\/\/[^/?#]/.test(value) && URL.canParse(value), {
+      message: "DATABASE_URL must be a valid PostgreSQL connection URL",
     }),
+);
+
+const schema = z.object({
+  DATABASE_URL: databaseUrlSchema,
   AUTH_SECRET: z.string().min(16, "AUTH_SECRET must be at least 16 characters"),
   AUTH_URL: z.string().url().optional(),
   BUSINESS_TZ: z.string().default("Asia/Jakarta"),
@@ -20,6 +28,13 @@ const schema = z.object({
 });
 
 export type Env = z.infer<typeof schema>;
+
+export function getDatabaseUrl(value = process.env.DATABASE_URL): string {
+  if (!value?.trim()) throw new Error("DATABASE_URL is not set.");
+  const parsed = databaseUrlSchema.safeParse(value);
+  if (!parsed.success) throw new Error("DATABASE_URL must be a valid PostgreSQL connection URL.");
+  return parsed.data;
+}
 
 /** Pure parser over a given source object (testable without touching process.env cache). */
 export function parseEnv(source: NodeJS.ProcessEnv = process.env) {

@@ -29,7 +29,7 @@ Independent concept redesign (unofficial portfolio project). Steps assume Window
 3. **Deploy** (`pnpm build`, publish `.next`).
 4. **Make the site Public**: Site configuration → Access & security → Who can see it → Public.
 
-> `AUTH_URL` must equal the real URL or login redirects to the wrong host.
+> Enter only the URL values for `DATABASE_URL` and `AUTH_URL` in Netlify, without a variable-name prefix or surrounding quotes. `AUTH_URL` must equal the real site URL or login redirects to the wrong host.
 
 ## 3. Smoke test live
 ```powershell

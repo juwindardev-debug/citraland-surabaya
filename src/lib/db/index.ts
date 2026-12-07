@@ -4,13 +4,18 @@
  */
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
+import { getDatabaseUrl } from "../env";
 import * as schema from "./schema";
 
-const connectionString = process.env.DATABASE_URL;
-if (!connectionString) {
-  throw new Error("DATABASE_URL is not set. Copy .env.example to .env and configure it.");
+function createClient() {
+  const connectionString = getDatabaseUrl();
+  try {
+    return postgres(connectionString, { max: 5, prepare: false });
+  } catch {
+    throw new Error("DATABASE_URL could not be parsed by the PostgreSQL driver.");
+  }
 }
 
-const client = postgres(connectionString, { max: 5, prepare: false });
+const client = createClient();
 export const db = drizzle(client, { schema });
 export { client, schema };
