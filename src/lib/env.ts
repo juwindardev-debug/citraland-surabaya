@@ -5,12 +5,14 @@
  * NOTE: never import into client components — it reads server secrets.
  */
 import { z } from "zod";
+import { normalizeDatabaseUrl } from "./db/url";
 
 const schema = z.object({
   DATABASE_URL: z
     .string()
     .min(1, "DATABASE_URL is required")
-    .refine((v) => v.startsWith("postgres://") || v.startsWith("postgresql://"), {
+    .transform((v) => normalizeDatabaseUrl(v))
+    .refine((v): v is string => v !== null, {
       message: "DATABASE_URL must be a postgres connection string",
     }),
   AUTH_SECRET: z.string().min(16, "AUTH_SECRET must be at least 16 characters"),
